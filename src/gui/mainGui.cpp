@@ -6,6 +6,7 @@
 #include "importsGrid.h"
 #include "fileHeadersWindow.h"
 #include "calculatorWindow.h"
+#include "pythonConsoleWindow.h"
 #include "../decompiler/functions.h"
 #include "../save-handler/saveHandler.h"
 #include "../save-handler/loadHandler.h"
@@ -55,6 +56,7 @@ MainGui::MainGui() : wxFrame(nullptr, wxID_ANY, "Jesso Decompiler x64")
 	AddMenuItem(toolMenu, OpenCalculatorMenuID, "Calculator", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new CalculatorWindow(this), "Calculator"); });
 	AddMenuItem(toolMenu, OpenBytesDisassemblerID, "Bytes disassembler", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new BytesDisassemblerWindow(this, this), "Bytes disassembler"); });
 	AddMenuItem(toolMenu, OpenLogID, "Log", [&](wxCommandEvent& ce) -> void { ShowWindowInAUI(wxAUI_DOCK_NONE, logTextCtrl); });
+	AddMenuItem(toolMenu, OpenPythonConsoleWindowID, "Python", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new PythonConsoleWindow(this, this), "Python"); });
 
 	wxMenu* windowMenu = new wxMenu();
 	AddMenuItem(windowMenu, ResetWindowLayoutID, "Reset window layout", [&](wxCommandEvent& ce) -> void { ResetWindowLayout(); });

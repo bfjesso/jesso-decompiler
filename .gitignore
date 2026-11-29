@@ -6,3 +6,5 @@ debug-jdc.exe
 /tmp
 *.pdb
 *.lastcodeanalysissucceeded
+*.lib
+*.exp

@@ -88,6 +88,7 @@ public:
 		OpenCalculatorMenuID,
 		OpenBytesDisassemblerID,
 		OpenLogID,
+		OpenPythonConsoleWindowID,
 		OpenSettingsID,
 		ResetWindowLayoutID,
 		OpenColorsMenuID,
