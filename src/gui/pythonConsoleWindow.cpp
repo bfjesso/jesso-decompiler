@@ -3,10 +3,16 @@
 
 PythonConsoleWindow::PythonConsoleWindow(wxWindow* parent, MainGui* mainGuiRef) : wxWindow(parent, wxID_ANY)
 {
+	mainGui = mainGuiRef;
+
 	SetOwnBackgroundColour(backgroundColor);
 
-	scriptEditorTextCtrl = new wxStyledTextCtrl(this);
-	outputTextCtrl = new wxStyledTextCtrl(this);
+	scriptEditorTextCtrl = new JdcTextCtrl(this, mainGui, "Script Editor");
+	scriptEditorTextCtrl->EnableLineNumbers();
+	scriptEditorTextCtrl->SetReadOnly(false);
+	scriptEditorTextCtrl->highlightSelectedLines = false;
+
+	outputTextCtrl = new JdcTextCtrl(this, mainGui, "Output");
 
 	runScriptButton = new wxButton(this, wxID_ANY, "Run Script");
 	runScriptButton->SetOwnBackgroundColour(foregroundColor);
@@ -29,7 +35,8 @@ PythonConsoleWindow::PythonConsoleWindow(wxWindow* parent, MainGui* mainGuiRef) 
 
 void PythonConsoleWindow::ExecuteScript(const wxString& script)
 {
-	outputTextCtrl->SetText("");
+	outputTextCtrl->ClearText();
+	outputTextCtrl->SetReadOnly(false);
 
 	PyObject* stringIO = PyImport_ImportModule("io");
 	PyObject* stringIOClass = PyObject_GetAttrString(stringIO, "StringIO");
@@ -47,7 +54,7 @@ void PythonConsoleWindow::ExecuteScript(const wxString& script)
 	if (result == nullptr)
 	{
 		PyErr_Print();
-		outputTextCtrl->AppendText("Error executing script.\n");
+		outputTextCtrl->SetText("Error executing script.\n");
 	}
 	else
 	{
@@ -57,7 +64,7 @@ void PythonConsoleWindow::ExecuteScript(const wxString& script)
 
 		if (!strOutput || strlen(strOutput) == 0)
 		{
-			outputTextCtrl->AppendText("Script executed successfully with no output.\n");
+			outputTextCtrl->SetText("Script executed successfully with no output.\n");
 		}
 		else
 		{
@@ -74,4 +81,6 @@ void PythonConsoleWindow::ExecuteScript(const wxString& script)
 	Py_XDECREF(stringIOClass);
 	Py_XDECREF(stringIO);
 	Py_XDECREF(sysModule);
+
+	outputTextCtrl->SetReadOnly(true);
 }

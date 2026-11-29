@@ -1,6 +1,6 @@
 #pragma once
 #include "guiUtils.h"
-#include <wx/stc/stc.h>
+#include "jdcTextCtrl.h"
 #include <python.h>
 
 class MainGui;
@@ -14,8 +14,8 @@ public:
 
 	PyObject* globalDict = nullptr;
 
-	wxStyledTextCtrl* scriptEditorTextCtrl = nullptr;
-	wxStyledTextCtrl* outputTextCtrl = nullptr;
+	JdcTextCtrl* scriptEditorTextCtrl = nullptr;
+	JdcTextCtrl* outputTextCtrl = nullptr;
 	wxButton* runScriptButton = nullptr;
 
 	wxBoxSizer* vSizer = nullptr;
