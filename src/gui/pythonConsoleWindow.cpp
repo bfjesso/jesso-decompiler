@@ -12,6 +12,8 @@ PythonConsoleWindow::PythonConsoleWindow(wxWindow* parent, MainGui* mainGuiRef) 
 	scriptEditorTextCtrl->SetReadOnly(false);
 	scriptEditorTextCtrl->highlightSelectedLines = false;
 
+	scriptEditorTextCtrl->SetText("import jdc\ngui = jdc.get_main_gui()\n");
+
 	outputTextCtrl = new JdcTextCtrl(this, mainGui, "Output");
 
 	runScriptButton = new wxButton(this, wxID_ANY, "Run Script");
@@ -31,6 +33,18 @@ PythonConsoleWindow::PythonConsoleWindow(wxWindow* parent, MainGui* mainGuiRef) 
 
 	Py_Initialize();
 	globalDict = PyDict_New();
+
+	PyObject* jdcModule = PyImport_ImportModule("jdc");
+	PyDict_SetItemString(globalDict, "jdc", jdcModule);
+
+	PyObject* capsule = PyCapsule_New((void*)mainGui, "MainGui*", nullptr);
+
+	PyObject* set_main_gui = PyObject_GetAttrString(jdcModule, "set_main_gui");
+	PyObject_CallFunctionObjArgs(set_main_gui, capsule, NULL);
+
+	Py_XDECREF(set_main_gui);
+	Py_XDECREF(capsule);
+	Py_XDECREF(jdcModule);
 }
 
 void PythonConsoleWindow::ExecuteScript(const wxString& script)
@@ -53,8 +67,7 @@ void PythonConsoleWindow::ExecuteScript(const wxString& script)
 
 	if (result == nullptr)
 	{
-		PyErr_Print();
-		outputTextCtrl->SetText("Error executing script.\n");
+		PrintError();
 	}
 	else
 	{
@@ -83,4 +96,35 @@ void PythonConsoleWindow::ExecuteScript(const wxString& script)
 	Py_XDECREF(sysModule);
 
 	outputTextCtrl->SetReadOnly(true);
+}
+
+void PythonConsoleWindow::PrintError()
+{
+	PyObject* type = nullptr;
+	PyObject* value = nullptr;
+	PyObject* traceback = nullptr;
+	PyErr_Fetch(&type, &value, &traceback);
+	PyErr_NormalizeException(&type, &value, &traceback);
+
+	wxString errorMsg = "Error: ";
+	if (value)
+	{
+		PyObject* errorStr = PyObject_Str(value);
+		if (errorStr)
+		{
+			const char* errorTxt = PyUnicode_AsUTF8(errorStr);
+			if (errorTxt)
+			{
+				errorMsg += wxString(errorTxt);
+			}
+
+			Py_DECREF(errorStr);
+		}
+	}
+
+	outputTextCtrl->SetText(errorMsg + "\n");
+
+	Py_XDECREF(type);
+	Py_XDECREF(value);
+	Py_XDECREF(traceback);
 }

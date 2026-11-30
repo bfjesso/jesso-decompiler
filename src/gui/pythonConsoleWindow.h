@@ -21,4 +21,6 @@ public:
 	wxBoxSizer* vSizer = nullptr;
 
 	void ExecuteScript(const wxString& script);
+
+	void PrintError();
 };
