@@ -83,7 +83,7 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 		memset(modificationIndexes, -1, NUM_OF_REGISTERS);
 
 		struct Condition* condition = &params->currentFunc->conditions[i];
-		if (condition->conditionType != CONDITIONAL_RETURN_CT)
+		if (condition->firstBodyIndex != -1 && condition->lastBodyIndex != -1)
 		{
 			for (int32_t j = condition->firstBodyIndex; j <= condition->lastBodyIndex; j++)
 			{
