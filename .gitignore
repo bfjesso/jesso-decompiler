@@ -3,7 +3,9 @@ test64
 debug-jdc
 debug-jdc.exe
 /.vs
-/tmp
+/jdc-lib/tmp
+/jdc-gui/tmp
+/jdc-python/tmp
 *.pdb
 *.lastcodeanalysissucceeded
 *.lib

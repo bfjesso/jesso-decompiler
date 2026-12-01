@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{93558d56-e323-4fbe-ab64-ad80852d5152}</ProjectGuid>
+    <RootNamespace>jdclib</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>bin\windows\x64\lib\</OutDir>
+    <IntDir>tmp\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>debug-jdc</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>bin\windows\x64\lib\</OutDir>
+    <IntDir>tmp\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>jdc</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>bin\windows\x32\lib\</OutDir>
+    <IntDir>tmp\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>debug-jdc</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>bin\windows\x32\lib\</OutDir>
+    <IntDir>tmp\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>jdc</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\decompiler\assignment.c" />
+    <ClCompile Include="src\decompiler\conditions.c" />
+    <ClCompile Include="src\decompiler\dataTypes.c" />
+    <ClCompile Include="src\decompiler\decompilationUtils.c" />
+    <ClCompile Include="src\decompiler\decompiler.c" />
+    <ClCompile Include="src\decompiler\expressions.c" />
+    <ClCompile Include="src\decompiler\functionCalls.c" />
+    <ClCompile Include="src\decompiler\functions.c" />
+    <ClCompile Include="src\decompiler\intrinsics.c" />
+    <ClCompile Include="src\decompiler\localRegVars.c" />
+    <ClCompile Include="src\decompiler\operations.c" />
+    <ClCompile Include="src\decompiler\returnStatements.c" />
+    <ClCompile Include="src\disassembler\disassembler.c" />
+    <ClCompile Include="src\disassembler\lc3\disassemblerLC3.c" />
+    <ClCompile Include="src\disassembler\opcodeMnemonics.c" />
+    <ClCompile Include="src\disassembler\registers.c" />
+    <ClCompile Include="src\disassembler\x86\disassemblerX86.c" />
+    <ClCompile Include="src\disassembler\x86\modRM.c" />
+    <ClCompile Include="src\disassembler\x86\opcodes.c" />
+    <ClCompile Include="src\disassembler\x86\operands.c" />
+    <ClCompile Include="src\disassembler\x86\prefixes.c" />
+    <ClCompile Include="src\elf-handler\elfHandler.c" />
+    <ClCompile Include="src\file-handler\fileHandler.c" />
+    <ClCompile Include="src\jdc-str\jdcStr.c" />
+    <ClCompile Include="src\pe-handler\peHandler.c" />
+    <ClCompile Include="src\save-handler\loadHandler.c" />
+    <ClCompile Include="src\save-handler\saveHandler.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\decompiler\assignment.h" />
+    <ClInclude Include="src\decompiler\conditions.h" />
+    <ClInclude Include="src\decompiler\dataTypes.h" />
+    <ClInclude Include="src\decompiler\decompilationStructs.h" />
+    <ClInclude Include="src\decompiler\decompilationUtils.h" />
+    <ClInclude Include="src\decompiler\decompiler.h" />
+    <ClInclude Include="src\decompiler\expressions.h" />
+    <ClInclude Include="src\decompiler\functionCalls.h" />
+    <ClInclude Include="src\decompiler\functions.h" />
+    <ClInclude Include="src\decompiler\intrinsics.h" />
+    <ClInclude Include="src\decompiler\localRegVars.h" />
+    <ClInclude Include="src\decompiler\operations.h" />
+    <ClInclude Include="src\decompiler\returnStatements.h" />
+    <ClInclude Include="src\disassembler\disassembler.h" />
+    <ClInclude Include="src\disassembler\disassemblyStructs.h" />
+    <ClInclude Include="src\disassembler\lc3\disassemblerLC3.h" />
+    <ClInclude Include="src\disassembler\lc3\opcodeMapLC3.h" />
+    <ClInclude Include="src\disassembler\opcodeMnemonics.h" />
+    <ClInclude Include="src\disassembler\registers.h" />
+    <ClInclude Include="src\disassembler\x86\disassemblerX86.h" />
+    <ClInclude Include="src\disassembler\x86\escapeOpcodeMaps.h" />
+    <ClInclude Include="src\disassembler\x86\extendedOpcodeMaps.h" />
+    <ClInclude Include="src\disassembler\x86\modRM.h" />
+    <ClInclude Include="src\disassembler\x86\oneByteOpcodeMap.h" />
+    <ClInclude Include="src\disassembler\x86\opcodes.h" />
+    <ClInclude Include="src\disassembler\x86\operands.h" />
+    <ClInclude Include="src\disassembler\x86\prefixes.h" />
+    <ClInclude Include="src\disassembler\x86\threeByteOpcodeMaps.h" />
+    <ClInclude Include="src\disassembler\x86\twoByteOpcodeMap.h" />
+    <ClInclude Include="src\elf-handler\elfHandler.h" />
+    <ClInclude Include="src\elf-handler\elfStructs.h" />
+    <ClInclude Include="src\file-handler\fileHandler.h" />
+    <ClInclude Include="src\fileStructs.h" />
+    <ClInclude Include="src\jdc-str\jdcStr.h" />
+    <ClInclude Include="src\jdcTypes.h" />
+    <ClInclude Include="src\pe-handler\peHandler.h" />
+    <ClInclude Include="src\pe-handler\windowsStructs.h" />
+    <ClInclude Include="src\save-handler\loadHandler.h" />
+    <ClInclude Include="src\save-handler\saveHandler.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
