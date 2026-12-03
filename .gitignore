@@ -1,8 +1,7 @@
-test32
-test64
-debug-jdc
-debug-jdc.exe
 /.vs
+/jdc-lib/bin
+/jdc-gui/bin
+/jdc-python/bin
 /jdc-lib/tmp
 /jdc-gui/tmp
 /jdc-python/tmp
