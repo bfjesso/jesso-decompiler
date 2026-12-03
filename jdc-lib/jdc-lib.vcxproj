@@ -71,22 +71,22 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>bin\windows\x64\lib\</OutDir>
+    <OutDir>bin\windows\x64\</OutDir>
     <IntDir>tmp\$(Platform)\$(Configuration)\</IntDir>
     <TargetName>debug-jdc</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>bin\windows\x64\lib\</OutDir>
+    <OutDir>bin\windows\x64\</OutDir>
     <IntDir>tmp\$(Platform)\$(Configuration)\</IntDir>
     <TargetName>jdc</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>bin\windows\x32\lib\</OutDir>
+    <OutDir>bin\windows\x32\</OutDir>
     <IntDir>tmp\$(Platform)\$(Configuration)\</IntDir>
     <TargetName>debug-jdc</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>bin\windows\x32\lib\</OutDir>
+    <OutDir>bin\windows\x32\</OutDir>
     <IntDir>tmp\$(Platform)\$(Configuration)\</IntDir>
     <TargetName>jdc</TargetName>
   </PropertyGroup>
