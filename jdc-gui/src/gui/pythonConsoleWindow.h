@@ -1,7 +1,7 @@
 #pragma once
 #include "guiUtils.h"
 #include "jdcTextCtrl.h"
-#include <python.h>
+#include <Python.h>
 
 class MainGui;
 

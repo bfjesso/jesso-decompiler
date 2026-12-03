@@ -34,12 +34,34 @@ PythonConsoleWindow::PythonConsoleWindow(wxWindow* parent, MainGui* mainGuiRef) 
 	Py_Initialize();
 	globalDict = PyDict_New();
 
+	PyRun_SimpleString("import sys, os; sys.path.insert(0, os.getcwd())"); // this adds the current directory to sys.path so jdc can be imported
+
 	PyObject* jdcModule = PyImport_ImportModule("jdc");
+	if (jdcModule == nullptr)
+	{
+		PrintError();
+		return;
+	}
+
 	PyDict_SetItemString(globalDict, "jdc", jdcModule);
 
 	PyObject* capsule = PyCapsule_New((void*)mainGui, "MainGui*", nullptr);
+	if (capsule == nullptr)
+	{
+		PrintError();
+		Py_XDECREF(jdcModule);
+		return;
+	}
 
 	PyObject* set_main_gui = PyObject_GetAttrString(jdcModule, "set_main_gui");
+	if (set_main_gui == nullptr)
+	{
+		PrintError();
+		Py_XDECREF(capsule);
+		Py_XDECREF(jdcModule);
+		return;
+	}
+	
 	PyObject_CallFunctionObjArgs(set_main_gui, capsule, NULL);
 
 	Py_XDECREF(set_main_gui);

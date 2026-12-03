@@ -5,7 +5,9 @@ wxIMPLEMENT_APP(App);
 
 bool App::OnInit()
 {
+#ifdef _WIN32
 	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_SYSTEM_AWARE);
+#endif
 
 	mainGui = new MainGui();
 	mainGui->Show();
