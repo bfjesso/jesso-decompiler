@@ -17,7 +17,9 @@ enum JdcStatus getAllConditions(struct DecompilationParameters* params)
 		{
 			uint64_t dstAddress = getJmpDst(params, i);
 			int32_t dstIndex = findInstructionByAddress(params->instructions, params->numOfInstructions, dstAddress);
-			if (dstIndex == -1 || dstIndex == i + 1)
+
+			if (dstIndex == -1 || dstIndex == i + 1 ||
+				checkForUnknownFunctionCall(params, i) || checkForKnownFunctionCall(params, i, 0))
 			{
 				continue;
 			}
@@ -42,7 +44,7 @@ enum JdcStatus getAllConditions(struct DecompilationParameters* params)
 
 			if (isOpcodeJmp(instruction->opcode))
 			{
-				if (checkForReturnStatement(params, i) || getImportIndexByAddress(params, dstAddress) != -1)
+				if (checkForReturnStatement(params, i))
 				{
 					continue;
 				}
