@@ -486,7 +486,7 @@ enum JdcStatus handleOperands(struct DisassemblyParameters* params, struct Disas
 			break;
 		}
 
-		if (currentOperandCode != NONE_OC)
+		if (currentOperandCode != NONE_OC && operandIndex >= 0)
 		{
 			currentOperand = &(operands[operandIndex]); // operandIndex may have been decremented
 			if (currentOperand->type == NO_OPERAND)
