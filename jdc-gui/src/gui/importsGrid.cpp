@@ -54,16 +54,16 @@ void ImportsGrid::RightClickOptions(wxGridEvent& e)
 	const int32_t ID_FIND = 103;
 
 	menu.Append(ID_COPY_ADDRESS, "Copy address");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 0)); }, ID_COPY_ADDRESS);
+	menu.Bind(wxEVT_MENU, [this, row](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 0)); }, ID_COPY_ADDRESS);
 
 	menu.Append(ID_COPY_LIBRARY, "Copy library");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 1)); }, ID_COPY_LIBRARY);
+	menu.Bind(wxEVT_MENU, [this, row](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 1)); }, ID_COPY_LIBRARY);
 
 	menu.Append(ID_COPY_NAME, "Copy name");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 2)); }, ID_COPY_NAME);
+	menu.Bind(wxEVT_MENU, [this, row](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 2)); }, ID_COPY_NAME);
 
 	menu.Append(ID_FIND, "Find");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent& bs) -> void {
 		wxTextEntryDialog dlg(this, "", "Text");
 		if (dlg.ShowModal() == wxID_OK)
 		{

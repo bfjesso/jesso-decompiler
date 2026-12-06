@@ -41,7 +41,7 @@ void StringsTextCtrl::StringsRightClickOptions(wxContextMenuEvent& e)
 	const int32_t ID_FIND_ADDRESS = 100;
 
 	menu.Append(ID_FIND_ADDRESS, "Find string by address");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		ShowFindAddressDialog();
 		}, ID_FIND_ADDRESS);
 

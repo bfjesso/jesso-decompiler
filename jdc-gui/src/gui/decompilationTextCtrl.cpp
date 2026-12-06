@@ -40,7 +40,7 @@ void DecompilationTextCtrl::DecompilationRightClickOptions(wxContextMenuEvent& e
 				if (i != currentDecompiledFunc)
 				{
 					menu.Append(ID_DECOMPILE, "Decompile");
-					menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+					menu.Bind(wxEVT_MENU, [this, i](wxCommandEvent&) {
 						DecompilationTextCtrl* newDecompTextCtrl = mainGui->AddDecompilationTextCtrl();
 						newDecompTextCtrl->DecompileFunction(i);
 						newDecompTextCtrl->disassemblyTextCtrl = disassemblyTextCtrl;
@@ -48,12 +48,12 @@ void DecompilationTextCtrl::DecompilationRightClickOptions(wxContextMenuEvent& e
 				}
 
 				menu.Append(ID_RENAME, "Rename");
-				menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+				menu.Bind(wxEVT_MENU, [this, i, func](wxCommandEvent&) {
 					ShowRenameDialog(i, &func->name);
 					}, ID_RENAME);
 
 				menu.Append(ID_FIND_CODE_REFERENCES, "Find code references to function");
-				menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+				menu.Bind(wxEVT_MENU, [this, func](wxCommandEvent&) {
 					uint64_t functionAddress = mainGui->decompParams.instructions[func->firstInstructionIndex].address;
 					mainGui->AddCodeReferencesWindow()->FindCodeReferences(functionAddress, 1);
 					}, ID_FIND_CODE_REFERENCES);
@@ -72,7 +72,7 @@ void DecompilationTextCtrl::DecompilationRightClickOptions(wxContextMenuEvent& e
 				if (strcmp(func->regVars[i].name.buffer, word.c_str()) == 0)
 				{
 					menu.Append(ID_RENAME, "Rename");
-					menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+					menu.Bind(wxEVT_MENU, [this, i, func](wxCommandEvent&) {
 						ShowRenameDialog(currentDecompiledFunc, &func->regVars[i].name);
 						}, ID_RENAME);
 
@@ -86,7 +86,7 @@ void DecompilationTextCtrl::DecompilationRightClickOptions(wxContextMenuEvent& e
 				if (strcmp(func->stackVars[i].name.buffer, word.c_str()) == 0)
 				{
 					menu.Append(ID_RENAME, "Rename");
-					menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+					menu.Bind(wxEVT_MENU, [this, i, func](wxCommandEvent&) {
 						ShowRenameDialog(currentDecompiledFunc, &func->stackVars[i].name);
 						}, ID_RENAME);
 
@@ -100,7 +100,7 @@ void DecompilationTextCtrl::DecompilationRightClickOptions(wxContextMenuEvent& e
 				if (strcmp(func->returnedVars[i].name.buffer, word.c_str()) == 0)
 				{
 					menu.Append(ID_RENAME, "Rename");
-					menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+					menu.Bind(wxEVT_MENU, [this, i, func](wxCommandEvent&) {
 						ShowRenameDialog(currentDecompiledFunc, &func->returnedVars[i].name);
 						}, ID_RENAME);
 
@@ -114,7 +114,7 @@ void DecompilationTextCtrl::DecompilationRightClickOptions(wxContextMenuEvent& e
 	AddDefaultRightClickOptions(&menu);
 
 	menu.Append(ID_SET_ASSOCIATED_DISASSEMBLY, "Set associated disassembly");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		wxArrayString windowCaptions;
 		for (int32_t i = 0; i < mainGui->disassemblyTextCtrls.size(); i++)
 		{
@@ -139,7 +139,7 @@ void DecompilationTextCtrl::DecompilationRightClickOptions(wxContextMenuEvent& e
 	if (disassemblyTextCtrl)
 	{
 		menu.Append(ID_UNASSOCIATE_DISASSEMBLY, "Unassociate " + disassemblyTextCtrl->GetName());
-		menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+		menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 			disassemblyTextCtrl->ClearIndicators();
 			disassemblyTextCtrl = nullptr;
 			}, ID_UNASSOCIATE_DISASSEMBLY);

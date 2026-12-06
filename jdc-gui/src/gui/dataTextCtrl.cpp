@@ -108,7 +108,7 @@ void DataTextCtrl::DataRightClickOptions(wxContextMenuEvent& e)
 	const int32_t ID_GO_TO_FILE_OFFSET = 104;
 
 	menu.Append(ID_CHANGE_DISPLAY_TYPE, "Change display type");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		wxSingleChoiceDialog choiceDialog(this, "", "Choose a type", wxArrayString(NUM_OF_DATA_TEXT_CTRL_TYPES, dataTypeStrs));
 		if (choiceDialog.ShowModal() != wxID_CANCEL)
 		{
@@ -121,26 +121,26 @@ void DataTextCtrl::DataRightClickOptions(wxContextMenuEvent& e)
 	{
 		menu.AppendCheckItem(ID_HEX, "Hex");
 		menu.Check(ID_HEX, isHex);
-		menu.Bind(wxEVT_MENU, [&](wxCommandEvent& e) {
+		menu.Bind(wxEVT_MENU, [this](wxCommandEvent& e) {
 			isHex = e.IsChecked();
 			ResetTextCtrl();
 			}, ID_HEX);
 
 		menu.AppendCheckItem(ID_SIGNED, "Signed");
 		menu.Check(ID_SIGNED, isSigned);
-		menu.Bind(wxEVT_MENU, [&](wxCommandEvent& e) {
+		menu.Bind(wxEVT_MENU, [this](wxCommandEvent& e) {
 			isSigned = e.IsChecked();
 			ResetTextCtrl();
 			}, ID_SIGNED);
 	}
 
 	menu.Append(ID_GO_TO_VIRTUAL_ADDRESS, "Go to virtual address");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& e) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent& e) {
 		ShowGoToVirtualAddressDialog();
 		}, ID_GO_TO_VIRTUAL_ADDRESS);
 
 	menu.Append(ID_GO_TO_FILE_OFFSET, "Go to file offset");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& e) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent& e) {
 		ShowGoToFileOffsetDialog();
 		}, ID_GO_TO_FILE_OFFSET);
 

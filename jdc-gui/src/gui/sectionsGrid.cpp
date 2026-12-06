@@ -75,19 +75,19 @@ void SectionsGrid::RightClickOptions(wxGridEvent& e)
 	const int32_t ID_FIND = 104;
 
 	menu.Append(ID_COPY_VIRTUAL_ADDRESS, "Copy virtual address");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 3)); }, ID_COPY_VIRTUAL_ADDRESS);
+	menu.Bind(wxEVT_MENU, [this, row](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 3)); }, ID_COPY_VIRTUAL_ADDRESS);
 
 	menu.Append(ID_COPY_FILE_OFFSET, "Copy file offset");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 4)); }, ID_COPY_FILE_OFFSET);
+	menu.Bind(wxEVT_MENU, [this, row](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 4)); }, ID_COPY_FILE_OFFSET);
 
 	menu.Append(ID_COPY_SIZE, "Copy size");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 5)); }, ID_COPY_SIZE);
+	menu.Bind(wxEVT_MENU, [this, row](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 5)); }, ID_COPY_SIZE);
 
 	menu.Append(ID_COPY_NAME, "Copy name");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 0)); }, ID_COPY_NAME);
+	menu.Bind(wxEVT_MENU, [this, row](wxCommandEvent& bs) -> void { CopyToClipboard(GetCellValue(row, 0)); }, ID_COPY_NAME);
 
 	menu.Append(ID_FIND, "Find");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent& bs) -> void {
 		wxTextEntryDialog dlg(this, "", "Text");
 		if (dlg.ShowModal() == wxID_OK)
 		{

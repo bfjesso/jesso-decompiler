@@ -38,32 +38,32 @@ MainGui::MainGui() : wxFrame(nullptr, wxID_ANY, "Jesso Decompiler x64")
 	menuBar = new wxMenuBar();
 
 	wxMenu* fileMenu = new wxMenu();
-	AddMenuItem(fileMenu, OpenFileID, "Open file", [&](wxCommandEvent& ce) -> void { OpenFile(); });
-	AddMenuItem(fileMenu, SaveFileID, "Save file", [&](wxCommandEvent& ce) -> void { SaveFile(); });
-	AddMenuItem(fileMenu, DisassembleFileID, "Disassemble file", [&](wxCommandEvent& ce) -> void { DisassembleFile(); });
-	AddMenuItem(fileMenu, AnalyzeFileID, "Analyze file", [&](wxCommandEvent& ce) -> void { AnalyzeFile(); });
+	AddMenuItem(fileMenu, OpenFileID, "Open file", [this](wxCommandEvent& ce) -> void { OpenFile(); });
+	AddMenuItem(fileMenu, SaveFileID, "Save file", [this](wxCommandEvent& ce) -> void { SaveFile(); });
+	AddMenuItem(fileMenu, DisassembleFileID, "Disassemble file", [this](wxCommandEvent& ce) -> void { DisassembleFile(); });
+	AddMenuItem(fileMenu, AnalyzeFileID, "Analyze file", [this](wxCommandEvent& ce) -> void { AnalyzeFile(); });
 
 	wxMenu* toolMenu = new wxMenu();
-	AddMenuItem(toolMenu, OpenDisassemblyID, "Disassembly", [&](wxCommandEvent& ce) -> void { AddDisassemblyTextCtrl(); });
-	AddMenuItem(toolMenu, OpenDecompilationID, "Decompilation", [&](wxCommandEvent& ce) -> void { AddDecompilationTextCtrl(); });
-	AddMenuItem(toolMenu, OpenFunctionsID, "Functions", [&](wxCommandEvent& ce) -> void { AddFunctionsTextCtrl(); });
-	AddMenuItem(toolMenu, OpenDataID, "Data", [&](wxCommandEvent& ce) -> void { AddDataTextCtrl(); });
-	AddMenuItem(toolMenu, OpenSectionsViewerID, "File sections", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new SectionsGrid(this, sections, numOfSections), "File sections"); });
-	AddMenuItem(toolMenu, OpenStringsMenuID, "Strings", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new StringsTextCtrl(this, this), "Strings"); });
-	AddMenuItem(toolMenu, OpenImportsViewerID, "Imports", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new ImportsGrid(this, imports, numOfImports, libraryNames, numOfLibraries), "Imports"); });
-	AddMenuItem(toolMenu, OpenFileHeadersMenuID, "File headers", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new FileHeadersWindow(this, currentFilePath, fileFormat), "File headers"); });
-	AddMenuItem(toolMenu, OpenCodeReferencesWindowID, "Find code references", [&](wxCommandEvent& ce) -> void { AddCodeReferencesWindow(); });
-	AddMenuItem(toolMenu, OpenCalculatorMenuID, "Calculator", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new CalculatorWindow(this), "Calculator"); });
-	AddMenuItem(toolMenu, OpenBytesDisassemblerID, "Bytes disassembler", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new BytesDisassemblerWindow(this, this), "Bytes disassembler"); });
-	AddMenuItem(toolMenu, OpenLogID, "Log", [&](wxCommandEvent& ce) -> void { ShowWindowInAUI(wxAUI_DOCK_NONE, logTextCtrl); });
-	AddMenuItem(toolMenu, OpenPythonConsoleWindowID, "Python", [&](wxCommandEvent& ce) -> void { AddFloatingPane(new PythonConsoleWindow(this, this), "Python"); });
+	AddMenuItem(toolMenu, OpenDisassemblyID, "Disassembly", [this](wxCommandEvent& ce) -> void { AddDisassemblyTextCtrl(); });
+	AddMenuItem(toolMenu, OpenDecompilationID, "Decompilation", [this](wxCommandEvent& ce) -> void { AddDecompilationTextCtrl(); });
+	AddMenuItem(toolMenu, OpenFunctionsID, "Functions", [this](wxCommandEvent& ce) -> void { AddFunctionsTextCtrl(); });
+	AddMenuItem(toolMenu, OpenDataID, "Data", [this](wxCommandEvent& ce) -> void { AddDataTextCtrl(); });
+	AddMenuItem(toolMenu, OpenSectionsViewerID, "File sections", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new SectionsGrid(this, sections, numOfSections), "File sections"); });
+	AddMenuItem(toolMenu, OpenStringsMenuID, "Strings", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new StringsTextCtrl(this, this), "Strings"); });
+	AddMenuItem(toolMenu, OpenImportsViewerID, "Imports", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new ImportsGrid(this, imports, numOfImports, libraryNames, numOfLibraries), "Imports"); });
+	AddMenuItem(toolMenu, OpenFileHeadersMenuID, "File headers", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new FileHeadersWindow(this, currentFilePath, fileFormat), "File headers"); });
+	AddMenuItem(toolMenu, OpenCodeReferencesWindowID, "Find code references", [this](wxCommandEvent& ce) -> void { AddCodeReferencesWindow(); });
+	AddMenuItem(toolMenu, OpenCalculatorMenuID, "Calculator", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new CalculatorWindow(this), "Calculator"); });
+	AddMenuItem(toolMenu, OpenBytesDisassemblerID, "Bytes disassembler", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new BytesDisassemblerWindow(this, this), "Bytes disassembler"); });
+	AddMenuItem(toolMenu, OpenLogID, "Log", [this](wxCommandEvent& ce) -> void { ShowWindowInAUI(wxAUI_DOCK_NONE, logTextCtrl); });
+	AddMenuItem(toolMenu, OpenPythonConsoleWindowID, "Python", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new PythonConsoleWindow(this, this), "Python"); });
 
 	wxMenu* windowMenu = new wxMenu();
-	AddMenuItem(windowMenu, ResetWindowLayoutID, "Reset window layout", [&](wxCommandEvent& ce) -> void { ResetWindowLayout(); });
+	AddMenuItem(windowMenu, ResetWindowLayoutID, "Reset window layout", [this](wxCommandEvent& ce) -> void { ResetWindowLayout(); });
 
 	wxMenu* optionsMenu = new wxMenu();
-	AddMenuItem(optionsMenu, OpenColorsMenuID, "Colors", [&](wxCommandEvent& ce) -> void { colorsMenu->OpenMenu(GetPosition()); });
-	AddMenuItem(optionsMenu, OpenSettingsID, "Settings", [&](wxCommandEvent& ce) -> void { ShowWindowInAUI(wxAUI_DOCK_NONE, settingsWindow); });
+	AddMenuItem(optionsMenu, OpenColorsMenuID, "Colors", [this](wxCommandEvent& ce) -> void { colorsMenu->OpenMenu(GetPosition()); });
+	AddMenuItem(optionsMenu, OpenSettingsID, "Settings", [this](wxCommandEvent& ce) -> void { ShowWindowInAUI(wxAUI_DOCK_NONE, settingsWindow); });
 
 	menuBar->Append(fileMenu, "File");
 	menuBar->Append(toolMenu, "Tools");
@@ -358,7 +358,7 @@ void MainGui::OnTabRightClick(wxAuiNotebookEvent& e)
 	const int32_t ID_POP_OUT = 100;
 
 	menu.Append(ID_POP_OUT, "Pop out");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this, e](wxCommandEvent&) {
 		wxWindow* window = auiNotebook->GetPage(e.GetSelection());
 		wxString caption = auiNotebook->GetPageText(e.GetSelection());
 		auiNotebook->RemovePage(e.GetSelection());
@@ -386,7 +386,7 @@ void MainGui::OnMouseRightClick(wxMouseEvent& e)
 			const int32_t ID_MAKE_TAB = 100;
 
 			menu.Append(ID_MAKE_TAB, "Make tab");
-			menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+			menu.Bind(wxEVT_MENU, [this, pane](wxCommandEvent&) {
 				wxWindow* window = pane.window;
 				wxString caption = pane.caption;
 				auiManager.DetachPane(window);

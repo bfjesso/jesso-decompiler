@@ -149,7 +149,7 @@ void DisassemblyTextCtrl::DisassemblyRightClickOptions(wxContextMenuEvent& e)
 	const int32_t ID_SHOW_UNHANDLED_OPCODES = 108;
 
 	menu.Append(ID_GO_TO_ADDRESS, "Go to address");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		ShowGoToAddressDialog();
 		}, ID_GO_TO_ADDRESS);
 
@@ -160,7 +160,7 @@ void DisassemblyTextCtrl::DisassemblyRightClickOptions(wxContextMenuEvent& e)
 	}
 
 	menu.Append(ID_VIEW_INFO, "View info");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) { mainGui->AddInstructionInfoWindow(&instructions[GetCurrentLine()], isa, bytes, fileOffset); }, ID_VIEW_INFO);
+	menu.Bind(wxEVT_MENU, [this, fileOffset](wxCommandEvent&) { mainGui->AddInstructionInfoWindow(&instructions[GetCurrentLine()], isa, bytes, fileOffset); }, ID_VIEW_INFO);
 
 	if (mainGui->decompParams.instructions != instructions)
 	{
@@ -169,7 +169,7 @@ void DisassemblyTextCtrl::DisassemblyRightClickOptions(wxContextMenuEvent& e)
 	}
 
 	menu.Append(ID_SET_ASSOCIATED_DECOMPILATION, "Set associated decompilation");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		wxArrayString windowCaptions;
 		for (int32_t i = 0; i < mainGui->decompilationTextCtrls.size(); i++)
 		{
@@ -194,14 +194,14 @@ void DisassemblyTextCtrl::DisassemblyRightClickOptions(wxContextMenuEvent& e)
 	if (decompilationTextCtrl)
 	{
 		menu.Append(ID_UNASSOCIATE_DECOMPILATION, "Unassociate " + decompilationTextCtrl->GetName());
-		menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+		menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 			decompilationTextCtrl->ClearIndicators();
 			decompilationTextCtrl = nullptr;
 			}, ID_UNASSOCIATE_DECOMPILATION);
 	}
 
 	menu.Append(ID_SET_ASSOCIATED_FUNCTIONS, "Set associated functions");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		wxArrayString windowCaptions;
 		for (int32_t i = 0; i < mainGui->functionsTextCtrls.size(); i++)
 		{
@@ -226,14 +226,14 @@ void DisassemblyTextCtrl::DisassemblyRightClickOptions(wxContextMenuEvent& e)
 	if (functionsTextCtrl)
 	{
 		menu.Append(ID_UNASSOCIATE_FUNCTIONS, "Unassociate " + functionsTextCtrl->GetName());
-		menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+		menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 			functionsTextCtrl->ClearIndicators();
 			functionsTextCtrl = nullptr;
 			}, ID_UNASSOCIATE_FUNCTIONS);
 	}
 
 	menu.Append(ID_SET_ASSOCIATED_DATA, "Set associated data");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		wxArrayString windowCaptions;
 		for (int32_t i = 0; i < mainGui->dataTextCtrls.size(); i++)
 		{
@@ -258,14 +258,14 @@ void DisassemblyTextCtrl::DisassemblyRightClickOptions(wxContextMenuEvent& e)
 	if (dataTextCtrl)
 	{
 		menu.Append(ID_UNASSOCIATE_DATA, "Unassociate " + dataTextCtrl->GetName());
-		menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+		menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 			dataTextCtrl->ClearIndicators();
 			dataTextCtrl = nullptr;
 			}, ID_UNASSOCIATE_DATA);
 	}
 
 	menu.Append(ID_SHOW_UNHANDLED_OPCODES, "Show all opcodes not handled in the decopliler");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		mainGui->ShowWindowInAUI(wxAUI_DOCK_NONE, mainGui->logTextCtrl);
 		mainGui->logTextCtrl->Freeze();
 		bool areAllHandled = true;

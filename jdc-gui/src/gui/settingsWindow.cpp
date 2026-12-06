@@ -24,7 +24,7 @@ SettingsWindow::SettingsWindow(wxWindow* parent, MainGui* mainGuiRef) : wxWindow
 	saveAndApplyButton = new wxButton(this, SaveAndApplyButtonID, "Save and apply", wxPoint(0, 0), wxSize(75, 35));
 	saveAndApplyButton->SetOwnBackgroundColour(foregroundColor);
 	saveAndApplyButton->SetOwnForegroundColour(textColor);
-	saveAndApplyButton->Bind(wxEVT_BUTTON, [&](wxCommandEvent& e) -> void { SaveAndApplySettings(); });
+	saveAndApplyButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent& e) -> void { SaveAndApplySettings(); });
 
 	vSizer = new wxBoxSizer(wxVERTICAL);
 	vSizer->Add(auiNotebook, 1, wxEXPAND);

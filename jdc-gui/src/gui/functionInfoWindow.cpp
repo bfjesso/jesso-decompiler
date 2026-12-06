@@ -268,7 +268,7 @@ void FunctionInfoWindow::GridRightClickOptions(wxGridEvent& e)
 	const int32_t ID_SHOW_SCOPES = 101;
 
 	menu.Append(ID_COPY, "Copy");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void { CopyToClipboard(grid->GetCellValue(row, col)); }, ID_COPY);
+	menu.Bind(wxEVT_MENU, [this, grid, row, col](wxCommandEvent& bs) -> void { CopyToClipboard(grid->GetCellValue(row, col)); }, ID_COPY);
 
 	if (grid == regVarsGrid)
 	{
@@ -276,7 +276,7 @@ void FunctionInfoWindow::GridRightClickOptions(wxGridEvent& e)
 		if (regVar->numOfScopes > 0)
 		{
 			menu.Append(ID_SHOW_SCOPES, "Show scopes");
-			menu.Bind(wxEVT_MENU, [&](wxCommandEvent& bs) -> void {
+			menu.Bind(wxEVT_MENU, [this, regVar](wxCommandEvent& bs) -> void {
 				ScopesDialog* dlg = new ScopesDialog(this, instructions, regVar);
 				dlg->Bind(wxEVT_CLOSE_WINDOW, [dlg](wxCloseEvent& evt) {
 					dlg->Destroy();

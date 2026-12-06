@@ -95,12 +95,12 @@ ColorsMenu::ColorsMenu(SettingsWindow* settingsWin) : wxFrame(nullptr, MainWindo
 	saveAndApplyButton = new wxButton(this, SaveAndApplyButtonID, "Save and apply", wxPoint(0, 0), wxSize(250, 25));
 	saveAndApplyButton->SetOwnBackgroundColour(foregroundColor);
 	saveAndApplyButton->SetOwnForegroundColour(textColor);
-	saveAndApplyButton->Bind(wxEVT_BUTTON, [&](wxCommandEvent& e) -> void { SaveAndApplyColors(); });
+	saveAndApplyButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent& e) -> void { SaveAndApplyColors(); });
 
 	restoreDefaultsButton = new wxButton(this, RestoreDefaultsButtonID, "Restore default colors", wxPoint(0, 0), wxSize(250, 25));
 	restoreDefaultsButton->SetOwnBackgroundColour(foregroundColor);
 	restoreDefaultsButton->SetOwnForegroundColour(textColor);
-	restoreDefaultsButton->Bind(wxEVT_BUTTON, [&](wxCommandEvent& e) -> void {
+	restoreDefaultsButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent& e) -> void {
 		for (int32_t i = 0; i < NUM_OF_DISASSEMBLY_COLORS; i++)
 		{
 			disassemblyColorPickerCtrls[i]->SetColour(defaultDisassemblyColors[i]);

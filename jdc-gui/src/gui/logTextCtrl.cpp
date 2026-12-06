@@ -78,7 +78,7 @@ void LogTextCtrl::LogRightClickOptions(wxContextMenuEvent& e)
 	if (!mainGui->isDisassembling && !mainGui->isAnalyzing)
 	{
 		menu.Append(ID_CLEAR, "Clear");
-		menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+		menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 			ClearText();
 			}, ID_CLEAR);
 	}

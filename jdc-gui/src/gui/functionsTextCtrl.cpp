@@ -54,7 +54,7 @@ void FunctionsTextCtrl::FunctionsRightClickOptions(wxContextMenuEvent& e)
 		struct Function* function = &mainGui->decompParams.functions[selectedLine];
 
 		menu.Append(ID_DECOMPILE, "Decompile");
-		menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+		menu.Bind(wxEVT_MENU, [this, selectedLine](wxCommandEvent&) {
 			if (mainGui->decompilationTextCtrls.size() == 0)
 			{
 				mainGui->AddDecompilationTextCtrl()->DecompileFunction(selectedLine);
@@ -84,7 +84,7 @@ void FunctionsTextCtrl::FunctionsRightClickOptions(wxContextMenuEvent& e)
 			}, ID_DECOMPILE);
 
 		menu.Append(ID_VIEW_INFO, "View info");
-		menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) { mainGui->AddFunctionInfoWindow(function); }, ID_VIEW_INFO);
+		menu.Bind(wxEVT_MENU, [this, function](wxCommandEvent&) { mainGui->AddFunctionInfoWindow(function); }, ID_VIEW_INFO);
 
 		int32_t pos = GetCurrentPos();
 		int32_t start = WordStartPosition(pos, true);
@@ -97,14 +97,14 @@ void FunctionsTextCtrl::FunctionsRightClickOptions(wxContextMenuEvent& e)
 			if (strcmp(function->name.buffer, word.c_str()) == 0)
 			{
 				menu.Append(ID_RENAME, "Rename");
-				menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+				menu.Bind(wxEVT_MENU, [this, selectedLine, function](wxCommandEvent&) {
 					ShowRenameDialog(selectedLine, &function->name);
 					}, ID_RENAME);
 
 				foundName = true;
 
 				menu.Append(ID_FIND_CODE_REFERENCES, "Find code references to function");
-				menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+				menu.Bind(wxEVT_MENU, [this, selectedLine, function](wxCommandEvent&) {
 					ShowRenameDialog(selectedLine, &function->name);
 					uint64_t functionAddress = mainGui->decompParams.instructions[function->firstInstructionIndex].address;
 					mainGui->AddCodeReferencesWindow()->FindCodeReferences(functionAddress, 1);
@@ -117,7 +117,7 @@ void FunctionsTextCtrl::FunctionsRightClickOptions(wxContextMenuEvent& e)
 				if (regVar->isArgument && strcmp(regVar->name.buffer, word.c_str()) == 0)
 				{
 					menu.Append(ID_RENAME, "Rename");
-					menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+					menu.Bind(wxEVT_MENU, [this, selectedLine, regVar](wxCommandEvent&) {
 						ShowRenameDialog(selectedLine, &regVar->name);
 						}, ID_RENAME);
 
@@ -132,7 +132,7 @@ void FunctionsTextCtrl::FunctionsRightClickOptions(wxContextMenuEvent& e)
 				if (stackVar->isArgument && strcmp(stackVar->name.buffer, word.c_str()) == 0)
 				{
 					menu.Append(ID_RENAME, "Rename");
-					menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+					menu.Bind(wxEVT_MENU, [this, selectedLine, stackVar](wxCommandEvent&) {
 						ShowRenameDialog(selectedLine, &stackVar->name);
 						}, ID_RENAME);
 
@@ -144,7 +144,7 @@ void FunctionsTextCtrl::FunctionsRightClickOptions(wxContextMenuEvent& e)
 	}
 
 	menu.Append(ID_FIND_ADDRESS, "Find function by address");
-	menu.Bind(wxEVT_MENU, [&](wxCommandEvent&) {
+	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		ShowFindAddressDialog();
 		}, ID_FIND_ADDRESS);
 
