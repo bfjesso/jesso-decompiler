@@ -25,7 +25,10 @@ PYBIND11_MODULE(jdc, m)
 		.def_readonly("imageBase", &MainGui::imageBase)
 		.def_readonly("entryPoint", &MainGui::entryPoint)
 		.def_readonly("addressability", &MainGui::addressability)
-		.def_readonly("fileBytes", &MainGui::fileBytes)
+		.def_property_readonly("fileBytes", [](const MainGui& mainGui) {
+		return std::vector<uint8_t>(mainGui.fileBytes, mainGui.fileBytes + mainGui.numOfFileBytes);
+			}
+		)
 		.def_readonly("numOfFileBytes", &MainGui::numOfFileBytes)
 		.def_property_readonly("sections", [](const MainGui& mainGui) {
 		return std::vector<FileSection>(mainGui.sections, mainGui.sections + mainGui.numOfSections);
