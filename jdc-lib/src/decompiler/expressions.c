@@ -33,17 +33,13 @@ enum JdcStatus decompileOperand(struct DecompilationParameters* params, int32_t 
 			switch (operand->immediate.size)
 			{
 			case 1:
-				sprintfJdc(result, false, "0x%02X", (uint8_t)(operand->immediate.value));
-				break;
+				return sprintfJdc(result, false, "0x%02X", (uint8_t)(operand->immediate.value));
 			case 2:
-				sprintfJdc(result, false, "0x%04X", (uint16_t)(operand->immediate.value));
-				break;
+				return sprintfJdc(result, false, "0x%04X", (uint16_t)(operand->immediate.value));
 			case 4:
-				sprintfJdc(result, false, "0x%08X", (uint32_t)(operand->immediate.value));
-				break;
+				return sprintfJdc(result, false, "0x%08X", (uint32_t)(operand->immediate.value));
 			case 8:
-				sprintfJdc(result, false, "0x%016llX", operand->immediate.value);
-				break;
+				return sprintfJdc(result, false, "0x%016llX", operand->immediate.value);
 			}
 		}
 
