@@ -509,7 +509,7 @@ enum JdcStatus decompileConditionStarts(struct DecompilationParameters* params, 
 	for (int32_t i = 0; i < params->currentFunc->numOfConditions; i++)
 	{
 		struct Condition* condition = &params->currentFunc->conditions[i];
-		if (instructionIndex == condition->firstBodyIndex)
+		if (!isConditionDirectJmp(condition) && instructionIndex == condition->firstBodyIndex)
 		{
 			if (ERROR_JDC == decompileCondition(params, i, 1, result))
 			{
@@ -536,21 +536,18 @@ enum JdcStatus decompileConditionStarts(struct DecompilationParameters* params, 
 	for (int32_t i = 0; i < params->currentFunc->numOfConditions; i++)
 	{
 		struct Condition* condition = &params->currentFunc->conditions[i];
-		if (isConditionDirectJmp(condition))
+		if (isConditionDirectJmp(condition) && instructionIndex == condition->jccIndex)
 		{
-			if (instructionIndex == condition->jccIndex)
+			if (ERROR_JDC == decompileCondition(params, i, 1, result))
 			{
-				if (ERROR_JDC == decompileCondition(params, i, 1, result))
-				{
-					return ERROR_JDC;
-				}
+				return ERROR_JDC;
+			}
 
-				condition->indentLevel = params->numOfIndents;
+			condition->indentLevel = params->numOfIndents;
 
-				if (isInUnreachableStateRef && isOpcodeJmp(params->instructions[condition->jccIndex].opcode))
-				{
-					*isInUnreachableStateRef = true;
-				}
+			if (isInUnreachableStateRef && isOpcodeJmp(params->instructions[condition->jccIndex].opcode))
+			{
+				*isInUnreachableStateRef = true;
 			}
 		}
 	}
