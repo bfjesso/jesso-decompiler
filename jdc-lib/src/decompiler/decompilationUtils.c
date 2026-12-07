@@ -412,7 +412,8 @@ bool doesInstructionModifyOperand(struct DecompilationParameters* params, int32_
 
 	struct DisassembledInstruction* instruction = &params->instructions[instructionIndex];
 
-	if (instruction->group1Prefix != NONE_LP) // REPZ instructions are decompiled as void intrinsics and I have not handled the other prefixes yet
+	if (doesInstructionDoNothing(instruction) ||
+		instruction->group1Prefix != NONE_LP) // REPZ instructions are decompiled as void intrinsics and I have not handled the other prefixes yet
 	{
 		return false;
 	}
@@ -502,6 +503,11 @@ bool doesInstructionAccessRegister(struct DecompilationParameters* params, int32
 {
 	struct DisassembledInstruction* instruction = &params->instructions[instructionIndex];
 	enum OpcodeMnemonic opcode = instruction->opcode;
+
+	if (doesInstructionDoNothing(instruction))
+	{
+		return false;
+	}
 
 	if (specificReg) { *specificReg = reg; }
 
@@ -669,6 +675,11 @@ bool doesInstructionModifyRegister(struct DecompilationParameters* params, int32
 
 	struct DisassembledInstruction* instruction = &params->instructions[instructionIndex];
 	enum OpcodeMnemonic opcode = instruction->opcode;
+
+	if (doesInstructionDoNothing(instruction))
+	{
+		return false;
+	}
 
 	if (isRegisterStatusFlag(reg))
 	{
