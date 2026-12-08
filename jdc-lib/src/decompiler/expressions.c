@@ -1084,7 +1084,7 @@ static enum JdcStatus getStringFromDataSection(struct DecompilationParameters* p
 		{
 			break;
 		}
-		else if (len > 100 || (byte < ' ' && (byte < '\a' || byte > '\r')) || byte > '~') // checking if len isn't too long, and the byte is either an escape char or a character
+		else if (len > 1000 || (byte < ' ' && (byte < '\a' || byte > '\r')) || byte > '~') // checking if len isn't too long, and the byte is either an escape char or a character
 		{
 			isString = false;
 			break;
