@@ -750,6 +750,22 @@ bool isMemAddressStackVar(struct DecompilationParameters* params, int32_t instru
 				}
 			}
 		}
+		else if (instruction->opcode == LEA_X86 && instruction->numOfOperands == 2 &&
+			instruction->operands[0].type == REGISTER_OPERAND && instruction->operands[1].type == MEMORY_OPERAND)
+		{
+			if (compareRegisters(instruction->operands[0].reg, memAddress->reg))
+			{
+				if (compareRegisters(instruction->operands[1].memoryAddress.reg, SP_X86_REG) && instruction->operands[1].memoryAddress.regDisplacement == NO_REG && instruction->operands[1].memoryAddress.scale == 1)
+				{
+					if (offsetFromInitSP) { *offsetFromInitSP = (memAddress->constDisplacement - getStackFrameSizeAtInstruction(params, i)) + instruction->operands[1].memoryAddress.constDisplacement; }
+					return true;
+				}
+				else
+				{
+					return false;
+				}
+			}
+		}
 	}
 
 	if (compareRegisters(memAddress->reg, BP_X86_REG))
