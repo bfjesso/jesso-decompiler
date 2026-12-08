@@ -239,6 +239,14 @@ static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, 
 		return ERROR_JDC;
 	}
 
+	uint8_t primitiveSize = getPrimitiveTypeSize(stackVar->dataType.primitiveType);
+	if (primitiveSize == 0)
+	{
+		return ERROR_JDC;
+	}
+
+	int64_t offsetDiff = (offsetFromInitSP - stackVar->offsetFromInitSP); // this may not be zero if stackVar is an array and this memory address is an offset from it
+
 	struct DisassembledInstruction* instruction = &params->instructions[instructionIndex];
 	struct MemoryAddress* memAddress = &instruction->operands[operandNum].memoryAddress;
 	struct DataType memAddrType = { 0 };
@@ -259,52 +267,81 @@ static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, 
 	{
 		if (isDataTypePtr(stackVar->dataType))
 		{
-			if (memAddress->regDisplacement != NO_REG)
-			{
-				sprintfJdc(result, false, "(%s + %s)", stackVar->name.buffer, displacementRegStr.buffer);
-			}
-			else
-			{
-				strcpyJdc(result, stackVar->name.buffer);
-			}
+			strcpyJdc(result, stackVar->name.buffer);
 		}
 		else
 		{
-			if (memAddress->regDisplacement != NO_REG)
+			sprintfJdc(result, false, "&%s", stackVar->name.buffer);
+		}
+
+		bool wrapInParentheses = false;
+
+		if (memAddress->regDisplacement != NO_REG)
+		{
+			sprintfJdc(result, true, " + %s", displacementRegStr.buffer);
+			wrapInParentheses = true;
+		}
+
+		if (offsetDiff != 0)
+		{
+			if (offsetDiff > 0)
 			{
-				sprintfJdc(result, false, "(&%s + %s)", stackVar->name.buffer, displacementRegStr.buffer);
+				sprintfJdc(result, true, " + 0x%llX", offsetDiff);
 			}
 			else
 			{
-				sprintfJdc(result, false, "&%s", stackVar->name.buffer);
+				sprintfJdc(result, true, " - 0x%llX", -offsetDiff);
 			}
+
+			wrapInParentheses = true;
+		}
+
+		if (wrapInParentheses)
+		{
+			wrapJdcStrInParentheses(result);
 		}
 
 		freeJdcStr(&displacementRegStr);
 		return SUCCESS_JDC;
 	}
 
-	if (memAddrType.primitiveType != stackVar->dataType.primitiveType)
+	if (memAddrType.primitiveType != stackVar->dataType.primitiveType || offsetDiff % primitiveSize != 0)
 	{
 		struct JdcStr newTypeStr = initializeJdcStr();
 		dataTypeToStr(memAddrType, params->useStdInt, &newTypeStr);
 
-		if (memAddress->regDisplacement != NO_REG)
+		if (memAddress->regDisplacement != NO_REG || offsetDiff != 0)
 		{
 			if (isDataTypePtr(stackVar->dataType))
 			{
-				sprintfJdc(result, true, "(%s*)(%s + %s)", newTypeStr.buffer, stackVar->name.buffer, displacementRegStr.buffer);
+				sprintfJdc(result, false, "*(%s*)(%s", newTypeStr.buffer, stackVar->name.buffer);
 			}
 			else
 			{
-				sprintfJdc(result, true, "*(%s*)(&%s + %s)", newTypeStr.buffer, stackVar->name.buffer, displacementRegStr.buffer);
+				sprintfJdc(result, false, "*(%s*)(&%s", newTypeStr.buffer, stackVar->name.buffer);
 			}
+
+			if (memAddress->regDisplacement != NO_REG)
+			{
+				sprintfJdc(result, true, " + %s", displacementRegStr.buffer);
+			}
+
+			if (offsetDiff > 0)
+			{
+				sprintfJdc(result, true, " + 0x%llX", offsetDiff);
+			}
+			else
+			{
+				sprintfJdc(result, true, " - 0x%llX", -offsetDiff);
+			}
+
+			strcatJdc(result, ")");
 		}
 		else
 		{
 			if (isDataTypePtr(stackVar->dataType))
 			{
-				sprintfJdc(result, false, "(%s*)%s", newTypeStr.buffer, stackVar->name.buffer);
+				sprintfJdc(result, false, "*(%s*)%s", newTypeStr.buffer, stackVar->name.buffer);
 			}
 			else
 			{
@@ -317,10 +354,9 @@ static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, 
 		return SUCCESS_JDC;
 	}
 
-	uint8_t primitiveSize = getPrimitiveTypeSize(stackVar->dataType.primitiveType);
-	if (stackVar->dataType.arrayLen > 1 && primitiveSize > 0)
+	if (stackVar->dataType.arrayLen > 1)
 	{
-		int64_t arrayIndex = (offsetFromInitSP - stackVar->offsetFromInitSP) / primitiveSize;
+		int64_t arrayIndex = offsetDiff / primitiveSize;
 
 		strcpyJdc(result, stackVar->name.buffer);
 		if (memAddress->regDisplacement != NO_REG)
