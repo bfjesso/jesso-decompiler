@@ -330,7 +330,7 @@ static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, 
 			{
 				sprintfJdc(result, true, " + 0x%llX", offsetDiff);
 			}
-			else
+			else if (offsetDiff < 0)
 			{
 				sprintfJdc(result, true, " - 0x%llX", -offsetDiff);
 			}
