@@ -1174,7 +1174,7 @@ static enum JdcStatus decompileBitReset(struct DecompilationParameters* params, 
 static enum JdcStatus decompileADC(struct DecompilationParameters* params, int32_t instructionIndex, bool getAssignment, struct JdcStr* result)
 {
 	struct JdcStr decompiledCF = initializeJdcStr();
-	if (!decompileRegister(params, instructionIndex, -1, CF_X86_REG, 1, 0, &decompiledCF, 0))
+	if (!decompileRegister(params, instructionIndex, -1, CF_X86_REG, true, false, false, &decompiledCF, 0))
 	{
 		freeJdcStr(&decompiledCF);
 		return ERROR_JDC;
@@ -1242,7 +1242,7 @@ static enum JdcStatus decompileADC(struct DecompilationParameters* params, int32
 static enum JdcStatus decompileSBB(struct DecompilationParameters* params, int32_t instructionIndex, bool getAssignment, struct JdcStr* result)
 {
 	struct JdcStr decompiledCF = initializeJdcStr();
-	if (!decompileRegister(params, instructionIndex, -1, CF_X86_REG, 1, 0, &decompiledCF, 0))
+	if (!decompileRegister(params, instructionIndex, -1, CF_X86_REG, true, false, false, &decompiledCF, 0))
 	{
 		freeJdcStr(&decompiledCF);
 		return ERROR_JDC;
@@ -1320,7 +1320,7 @@ static enum JdcStatus decompileFLD(struct DecompilationParameters* params, int32
 	if (getAssignment)
 	{
 		struct JdcStr decompiledST0 = initializeJdcStr();
-		if (!decompileRegister(params, instructionIndex, -1, ST0_X86_REG, 1, 0, &decompiledST0, 0))
+		if (!decompileRegister(params, instructionIndex, -1, ST0_X86_REG, true, false, false, &decompiledST0, 0))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledST0);
@@ -1360,7 +1360,7 @@ static enum JdcStatus decompileIDIV(struct DecompilationParameters* params, int3
 		if (dxVar)
 		{
 			struct JdcStr decompiledAX = initializeJdcStr();
-			if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, 1, 0, &decompiledAX, 0))
+			if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
 			{
 				freeJdcStr(&decompiledFirstOperand);
 				freeJdcStr(&decompiledAX);
@@ -1385,7 +1385,7 @@ static enum JdcStatus decompileIDIV(struct DecompilationParameters* params, int3
 	else if (compareRegisters(targetReg, DX_X86_REG))
 	{
 		struct JdcStr decompiledAX = initializeJdcStr();
-		if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, 1, 0, &decompiledAX, 0))
+		if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledAX);
@@ -1500,7 +1500,7 @@ static enum JdcStatus decompileIMUL(struct DecompilationParameters* params, int3
 		if (dxVar)
 		{
 			struct JdcStr decompiledAX = initializeJdcStr();
-			if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, 1, 0, &decompiledAX, 0))
+			if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
 			{
 				freeJdcStr(&decompiledAX);
 				freeJdcStr(&decompiledFirstOperand);
@@ -1531,7 +1531,7 @@ static enum JdcStatus decompileIMUL(struct DecompilationParameters* params, int3
 		}
 
 		struct JdcStr decompiledAX = initializeJdcStr();
-		if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, 1, 0, &decompiledAX, 0))
+		if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
 		{
 			freeJdcStr(&decompiledAX);
 			return ERROR_JDC;
@@ -1774,7 +1774,7 @@ static enum JdcStatus decompileCMPXCHG(struct DecompilationParameters* params, i
 	}
 
 	struct JdcStr decompiledAX = initializeJdcStr();
-	if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, 1, 0, &decompiledAX, 0))
+	if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
 	{
 		freeJdcStr(&decompiledAX);
 		return ERROR_JDC;

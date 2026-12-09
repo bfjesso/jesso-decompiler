@@ -13,7 +13,7 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 
 static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, int64_t offsetFromInitSP, struct JdcStr* result);
 
-enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, enum Register targetReg, bool defaultToReg, bool notStatusFlag, struct JdcStr* result, struct RegisterVariable** regVarRef);
+enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, enum Register targetReg, bool defaultToReg, bool notStatusFlag, bool stopAfterFuncCall, struct JdcStr* result, struct RegisterVariable** regVarRef);
 
 enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32_t jccIndex, bool invertOperator, struct JdcStr* result);
 

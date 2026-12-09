@@ -94,7 +94,7 @@ enum JdcStatus decompileReturnStatement(struct DecompilationParameters* params, 
 	}
 
 	struct JdcStr returnExpression = initializeJdcStr();
-	if (ERROR_JDC == decompileRegister(params, instructionIndex, -1, params->currentFunc->returnReg, 1, 0, &returnExpression, 0))
+	if (ERROR_JDC == decompileRegister(params, instructionIndex, -1, params->currentFunc->returnReg, true, false, false, &returnExpression, 0))
 	{
 		freeJdcStr(&returnExpression);
 		return ERROR_JDC;

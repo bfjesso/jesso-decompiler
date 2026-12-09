@@ -62,7 +62,7 @@ enum JdcStatus decompileOperand(struct DecompilationParameters* params, int32_t 
 	}
 	else if (operand->type == REGISTER_OPERAND)
 	{
-		return decompileRegister(params, instructionIndex, operandNum, operand->reg, defaultToReg, 0, result, 0);
+		return decompileRegister(params, instructionIndex, operandNum, operand->reg, defaultToReg, false, false, result, 0);
 	}
 
 	return ERROR_JDC;
@@ -97,7 +97,7 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 	{
 		struct RegisterVariable* regArgVar = 0; // will be set if the register is decompiled to only a regVar or regArg. this is so it can be just dereferenced if it is a pointer type
 		struct JdcStr baseRegStr = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, instructionIndex, operandNum, memAddress->reg, 1, 0, &baseRegStr, &regArgVar))
+		if (ERROR_JDC == decompileRegister(params, instructionIndex, operandNum, memAddress->reg, true, false, false, &baseRegStr, &regArgVar))
 		{
 			freeJdcStr(&memAddrStr);
 			freeJdcStr(&baseRegStr);
@@ -141,7 +141,7 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 	else if (memAddress->regDisplacement != NO_REG)
 	{
 		struct JdcStr displacementRegStr = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, instructionIndex, operandNum, memAddress->regDisplacement, 1, 0, &displacementRegStr, 0))
+		if (ERROR_JDC == decompileRegister(params, instructionIndex, operandNum, memAddress->regDisplacement, true, false, false, &displacementRegStr, 0))
 		{
 			freeJdcStr(&displacementRegStr);
 			return ERROR_JDC;
@@ -257,7 +257,7 @@ static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, 
 
 	struct JdcStr displacementRegStr = initializeJdcStr();
 	if (memAddress->regDisplacement != NO_REG &&
-		ERROR_JDC == decompileRegister(params, instructionIndex, operandNum, memAddress->regDisplacement, 1, 0, &displacementRegStr, 0))
+		ERROR_JDC == decompileRegister(params, instructionIndex, operandNum, memAddress->regDisplacement, true, false, false, &displacementRegStr, 0))
 	{
 		freeJdcStr(&displacementRegStr);
 		return ERROR_JDC;
@@ -406,7 +406,7 @@ static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, 
 	return SUCCESS_JDC;
 }
 
-enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, enum Register targetReg, bool defaultToReg, bool notStatusFlag, struct JdcStr* result, struct RegisterVariable** regVarRef)
+enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, enum Register targetReg, bool defaultToReg, bool notStatusFlag, bool stopAfterFuncCall, struct JdcStr* result, struct RegisterVariable** regVarRef)
 {
 	struct DisassembledInstruction* instruction = &params->instructions[instructionIndex];
 
@@ -543,6 +543,12 @@ enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t
 				free(expressions);
 				return ERROR_JDC;
 			}
+		}
+
+		if (stopAfterFuncCall &&
+			(checkForKnownFunctionCall(params, i, 0) || checkForUnknownFunctionCall(params, i)))
+		{
+			break;
 		}
 	}
 
@@ -761,55 +767,55 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 
 	if (cc == JZ_SHORT_X86 || cc == SETZ_X86 || cc == CMOVZ_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, 1, invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, true, invertOperator, false, result, 0);
 	}
 	else if (cc == JNZ_SHORT_X86 || cc == SETNZ_X86 || cc == CMOVNZ_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, 1, !invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, true, !invertOperator, false, result, 0);
 	}
 	else if (cc == JB_SHORT_X86 || cc == SETB_X86 || cc == CMOVB_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, CF_X86_REG, 1, invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, CF_X86_REG, true, invertOperator, false, result, 0);
 	}
 	else if (cc == JNB_SHORT_X86 || cc == SETNB_X86 || cc == CMOVNB_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, CF_X86_REG, 1, !invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, CF_X86_REG, true, !invertOperator, false, result, 0);
 	}
 	else if (cc == JO_SHORT_X86 || cc == SETO_X86 || cc == CMOVO_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, 1, invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, true, invertOperator, false, result, 0);
 	}
 	else if (cc == JNO_SHORT_X86 || cc == SETNO_X86 || cc == CMOVNO_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, 1, !invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, true, !invertOperator, false, result, 0);
 	}
 	else if (cc == JS_SHORT_X86 || cc == SETS_X86 || cc == CMOVS_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, 1, invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, true, invertOperator, false, result, 0);
 	}
 	else if (cc == JNS_SHORT_X86 || cc == SETNS_X86 || cc == CMOVNS_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, 1, !invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, true, !invertOperator, false, result, 0);
 	}
 	else if (cc == JP_SHORT_X86 || cc == SETP_X86 || cc == CMOVP_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, PF_X86_REG, 1, invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, PF_X86_REG, true, invertOperator, false, result, 0);
 	}
 	else if (cc == JNP_SHORT_X86 || cc == SETNP_X86 || cc == CMOVNP_X86)
 	{
-		return decompileRegister(params, conditionalInstructionIndex, -1, PF_X86_REG, 1, !invertOperator, result, 0);
+		return decompileRegister(params, conditionalInstructionIndex, -1, PF_X86_REG, true, !invertOperator, false, result, 0);
 	}
 	else if (cc == JA_SHORT_X86 || cc == SETA_X86 || cc == CMOVA_X86)
 	{
 		struct JdcStr cfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, CF_X86_REG, 1, !invertOperator, &cfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, CF_X86_REG, true, !invertOperator, false, &cfExpression, 0))
 		{
 			freeJdcStr(&cfExpression);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr zfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, 1, !invertOperator, &zfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, true, !invertOperator, false, &zfExpression, 0))
 		{
 			freeJdcStr(&zfExpression);
 			freeJdcStr(&cfExpression);
@@ -824,14 +830,14 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 	else if (cc == JBE_SHORT_X86 || cc == SETBE_X86 || cc == CMOVBE_X86)
 	{
 		struct JdcStr cfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, CF_X86_REG, 1, invertOperator, &cfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, CF_X86_REG, true, invertOperator, false, &cfExpression, 0))
 		{
 			freeJdcStr(&cfExpression);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr zfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, 1, invertOperator, &zfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, true, invertOperator, false, &zfExpression, 0))
 		{
 			freeJdcStr(&zfExpression);
 			freeJdcStr(&cfExpression);
@@ -846,14 +852,14 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 	else if (cc == JG_SHORT_X86 || cc == SETG_X86 || cc == CMOVG_X86)
 	{
 		struct JdcStr zfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, 1, !invertOperator, &zfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, true, !invertOperator, false, &zfExpression, 0))
 		{
 			freeJdcStr(&zfExpression);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr sfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, 1, invertOperator, &sfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, true, invertOperator, false, &sfExpression, 0))
 		{
 			freeJdcStr(&sfExpression);
 			freeJdcStr(&zfExpression);
@@ -861,7 +867,7 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 		}
 
 		struct JdcStr ofExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, 1, invertOperator, &ofExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, true, invertOperator, false, &ofExpression, 0))
 		{
 			freeJdcStr(&sfExpression);
 			freeJdcStr(&zfExpression);
@@ -878,14 +884,14 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 	else if (cc == JL_SHORT_X86 || cc == SETL_X86 || cc == CMOVL_X86)
 	{
 		struct JdcStr sfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, 1, invertOperator, &sfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, true, invertOperator, false, &sfExpression, 0))
 		{
 			freeJdcStr(&sfExpression);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr ofExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, 1, invertOperator, &ofExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, true, invertOperator, false, &ofExpression, 0))
 		{
 			freeJdcStr(&sfExpression);
 			freeJdcStr(&ofExpression);
@@ -900,14 +906,14 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 	else if (cc == JLE_SHORT_X86 || cc == SETLE_X86 || cc == CMOVLE_X86)
 	{
 		struct JdcStr zfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, 1, invertOperator, &zfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, ZF_X86_REG, true, invertOperator, false, &zfExpression, 0))
 		{
 			freeJdcStr(&zfExpression);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr sfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, 1, invertOperator, &sfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, true, invertOperator, false, &sfExpression, 0))
 		{
 			freeJdcStr(&sfExpression);
 			freeJdcStr(&zfExpression);
@@ -915,7 +921,7 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 		}
 
 		struct JdcStr ofExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, 1, invertOperator, &ofExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, true, invertOperator, false, &ofExpression, 0))
 		{
 			freeJdcStr(&sfExpression);
 			freeJdcStr(&zfExpression);
@@ -932,14 +938,14 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 	else if (cc == JGE_SHORT_X86 || cc == SETGE_X86 || cc == CMOVGE_X86)
 	{
 		struct JdcStr sfExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, 1, invertOperator, &sfExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, SF_X86_REG, true, invertOperator, false, &sfExpression, 0))
 		{
 			freeJdcStr(&sfExpression);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr ofExpression = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, 1, invertOperator, &ofExpression, 0))
+		if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, OF_X86_REG, true, invertOperator, false, &ofExpression, 0))
 		{
 			freeJdcStr(&sfExpression);
 			freeJdcStr(&ofExpression);
@@ -957,7 +963,7 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 		if (cc == BRN_LC3 || cc == BRNP_LC3 || cc == BRNZ_LC3)
 		{
 			struct JdcStr nExpression = initializeJdcStr();
-			if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, N_LC3_REG, 1, invertOperator, &nExpression, 0))
+			if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, N_LC3_REG, true, invertOperator, false, &nExpression, 0))
 			{
 				freeJdcStr(&nExpression);
 				return ERROR_JDC;
@@ -971,7 +977,7 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 		if (cc == BRZ_LC3 || cc == BRZP_LC3 || cc == BRNZ_LC3)
 		{
 			struct JdcStr zExpression = initializeJdcStr();
-			if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, Z_LC3_REG, 1, invertOperator, &zExpression, 0))
+			if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, Z_LC3_REG, true, invertOperator, false, &zExpression, 0))
 			{
 				freeJdcStr(&zExpression);
 				return ERROR_JDC;
@@ -993,7 +999,7 @@ enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32
 		if (cc == BRP_LC3 || cc == BRZP_LC3 || cc == BRNP_LC3)
 		{
 			struct JdcStr pExpression = initializeJdcStr();
-			if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, P_LC3_REG, 1, invertOperator, &pExpression, 0))
+			if (ERROR_JDC == decompileRegister(params, conditionalInstructionIndex, -1, P_LC3_REG, true, invertOperator, false, &pExpression, 0))
 			{
 				freeJdcStr(&pExpression);
 				return ERROR_JDC;
