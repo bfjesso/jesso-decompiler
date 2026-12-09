@@ -138,7 +138,7 @@ void StringsTextCtrl::LoadStrings()
 					uint64_t address = mainGui->decompParams.imageBase + section->rva + (startIndex / mainGui->addressability);
 					foundAddresses.push_back(address);
 
-					stringsText += wxString::Format("0x%llX\t\"%s\"\n", address, currentStr);
+					stringsText += wxString::Format("0x%llX %s\t\"%s\"\n", address, section->name.buffer, currentStr);
 					numOfStrings++;
 				}
 
