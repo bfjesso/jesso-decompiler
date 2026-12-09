@@ -95,7 +95,7 @@ void StringsTextCtrl::LoadStrings()
 		for (uint32_t j = 0; j < section->physicalSize; j++)
 		{
 			char c = *(char*)(mainGui->decompParams.fileBytes + section->fileOffset + j);
-			if (c >= ' ' && c <= '~')
+			if ((c >= ' ' && c <= '~') || (c >= '\a' && c <= '\r'))
 			{
 				if (startIndex == -1)
 				{
@@ -103,7 +103,33 @@ void StringsTextCtrl::LoadStrings()
 					startIndex = j;
 				}
 
-				currentStr += c;
+				switch (c)
+				{
+				case '\a':
+					currentStr += "\\a";
+					break;
+				case '\b':
+					currentStr += "\\b";
+					break;
+				case '\f':
+					currentStr += "\\f";
+					break;
+				case '\n':
+					currentStr += "\\n";
+					break;
+				case '\r':
+					currentStr += "\\r";
+					break;
+				case '\t':
+					currentStr += "\\t";
+					break;
+				case '\v':
+					currentStr += "\\v";
+					break;
+				default:
+					currentStr += c;
+					break;
+				}
 			}
 			else
 			{
