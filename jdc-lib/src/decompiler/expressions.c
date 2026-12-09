@@ -556,7 +556,7 @@ enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t
 	{
 		// check if register argument
 		struct RegisterVariable* regArg = getRegArgByReg(params->currentFunc, targetReg);
-		if (regArg)
+		if (!stopAfterFuncCall && regArg) // stopAfterFuncCall is used when decompiling unknown func call reg args. i am chosing not to assume the current func's reg args are implicitly passed to unknown calls
 		{
 			expressions[expressionIndex].jdcStr = initializeJdcStr();
 
