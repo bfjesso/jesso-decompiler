@@ -244,7 +244,6 @@ enum JdcStatus getOperandDataType(enum OpcodeMnemonic opcode, struct Operand* op
 	case COMISS_X86:
 		result->primitiveType = FLOAT_TYPE;
 		return SUCCESS_JDC;
-	case MOVSD_X86:
 	case MOVUPD_X86:
 	case ADDSD_X86:
 	case CVTPD2PS_X86:
