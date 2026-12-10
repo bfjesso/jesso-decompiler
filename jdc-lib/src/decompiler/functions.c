@@ -2,6 +2,7 @@
 #include "decompilationUtils.h"
 #include "conditions.h"
 #include "returnStatements.h"
+#include "localRegVars.h"
 
 enum JdcStatus findNextFunction(struct DecompilationParameters* params, struct Function* result, int32_t* instructionIndexRef)
 {
@@ -207,6 +208,16 @@ enum JdcStatus getFunctionRegArgsAndStackVars(struct DecompilationParameters* pa
 			if (currentOperand->type == MEMORY_OPERAND && !doesInstructionModifyOperand(params, i, j, 0) &&
 				isMemAddressStackVar(params, i, &currentOperand->memoryAddress, &offsetFromInitSP))
 			{
+				// checking if the reg that is modified using the stack var is used
+				if (j == 1 && instruction->operands[0].type == REGISTER_OPERAND &&
+					doesInstructionModifyOperand(params, i, 0, 0))
+				{
+					if (!isRegisterAccessedBeforeInit(params, i + 1, params->currentFunc->lastInstructionIndex, instruction->operands[0].reg, false, 0))
+					{
+						continue;
+					}
+				}
+
 				bool isArgument = offsetFromInitSP > 0;
 				if (isArgument && isStackVarInitialized(params, i - 1, func->firstInstructionIndex, offsetFromInitSP))
 				{
