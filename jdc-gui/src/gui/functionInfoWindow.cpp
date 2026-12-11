@@ -306,8 +306,8 @@ ScopesDialog::ScopesDialog(wxWindow* parent, DisassembledInstruction* instructio
 	grid->DisableDragRowSize();
 	grid->EnableEditing(false);
 	grid->SetColLabelValue(0, "Scope index");
-	grid->SetColLabelValue(1, "Start index");
-	grid->SetColLabelValue(2, "End index");
+	grid->SetColLabelValue(1, "Instruction index");
+	grid->SetColLabelValue(2, "Type");
 	grid->HideRowLabels();
 	grid->SetColSize(0, 100);
 	grid->SetColSize(1, 200);
@@ -319,8 +319,19 @@ ScopesDialog::ScopesDialog(wxWindow* parent, DisassembledInstruction* instructio
 	{
 		grid->AppendRows(1);
 		grid->SetCellValue(i, 0, wxString::Format("%d", i));
-		grid->SetCellValue(i, 1, wxString::Format("%d (0x%llX)", regVar->scopes[i].startIndex, instructions[regVar->scopes[i].startIndex].address));
-		grid->SetCellValue(i, 2, wxString::Format("%d (0x%llX)", regVar->scopes[i].endIndex, instructions[regVar->scopes[i].endIndex].address));
+		grid->SetCellValue(i, 1, wxString::Format("%d (0x%llX)", regVar->scopes[i].instructionIndex, instructions[regVar->scopes[i].instructionIndex].address));
+		switch (regVar->scopes[i].type)
+		{
+		case WHOLE_INSTRUCTION_ST:
+			grid->SetCellValue(i, 2, "WHOLE_INSTRUCTION_ST");
+			break;
+		case ASSIGNMENT_ONLY_ST:
+			grid->SetCellValue(i, 2, "ASSIGNMENT_ONLY_ST");
+			break;
+		case ACCESS_ONLY_ST:
+			grid->SetCellValue(i, 2, "ACCESS_ONLY_ST");
+			break;
+		}
 	}
 
 	sizer->Add(grid, 1, wxEXPAND | wxALL, 10);

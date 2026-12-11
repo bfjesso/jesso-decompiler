@@ -287,12 +287,12 @@ static enum JdcStatus writeRegVar(FILE* file, const struct RegisterVariable* reg
 
 	for (int32_t i = 0; i < regVar->numOfScopes; i++)
 	{
-		if (fwrite(&regVar->scopes[i].startIndex, sizeof(regVar->scopes[i].startIndex), 1, file) != 1)
+		if (fwrite(&regVar->scopes[i].instructionIndex, sizeof(regVar->scopes[i].instructionIndex), 1, file) != 1)
 		{
 			return ERROR_JDC;
 		}
 
-		if (fwrite(&regVar->scopes[i].endIndex, sizeof(regVar->scopes[i].endIndex), 1, file) != 1)
+		if (fwrite(&regVar->scopes[i].type, sizeof(regVar->scopes[i].type), 1, file) != 1)
 		{
 			return ERROR_JDC;
 		}

@@ -55,7 +55,16 @@ static enum JdcStatus getLocalRegVarsFromConditionalInstructions(struct Decompil
 				modifiedRegVar = &params->currentFunc->regVars[params->currentFunc->numOfRegVars - 1];
 			}
 
-			getLocalRegVarScope(params, i - 1, i + 1, modifiedRegVar);
+			if (ERROR_JDC == addLocalRegVarScopesUpward(params, i - 1, modifiedRegVar))
+			{
+				return ERROR_JDC;
+			}
+
+			if (ERROR_JDC == addLocalRegVarScopesDownward(params, i + 1, modifiedRegVar))
+			{
+				return ERROR_JDC;
+			}
+
 			break;
 		}
 	}
@@ -138,7 +147,7 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 					{
 						if (existingRegVar)
 						{
-							getLocalRegVarScope(params, condition->firstBodyIndex - 1, condition->lastBodyIndex + 1, existingRegVar);
+							addLocalRegVarScopesFromCondition(params, condition, existingRegVar);
 						}
 						else
 						{
@@ -148,9 +157,8 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 							}
 
 							struct RegisterVariable* newRegVar = &params->currentFunc->regVars[params->currentFunc->numOfRegVars - 1];
-							getLocalRegVarScope(params, condition->firstBodyIndex - 1, condition->lastBodyIndex + 1, newRegVar);
+							addLocalRegVarScopesFromCondition(params, condition, newRegVar);
 						}
-
 
 						continue;
 					}
@@ -162,7 +170,7 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 				{
 					if (existingRegVar)
 					{
-						getLocalRegVarScope(params, firstChainBodyIndex - 1, lastChainBodyIndex + 1, existingRegVar);
+						addLocalRegVarScopesFromCondition(params, condition, existingRegVar);
 					}
 					else
 					{
@@ -172,7 +180,7 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 						}
 
 						struct RegisterVariable* newRegVar = &params->currentFunc->regVars[params->currentFunc->numOfRegVars - 1];
-						getLocalRegVarScope(params, firstChainBodyIndex - 1, lastChainBodyIndex + 1, newRegVar);
+						addLocalRegVarScopesFromCondition(params, condition, newRegVar);
 					}
 				}
 			}
@@ -224,7 +232,16 @@ static enum JdcStatus getTempLocalRegVars(struct DecompilationParameters* params
 								addedNewRegVar = true;
 							}
 
-							getLocalRegVarScope(params, i, i + 1, statusFlagVar);
+							if (ERROR_JDC == addLocalRegVarScopesUpward(params, i, statusFlagVar))
+							{
+								return ERROR_JDC;
+							}
+
+							if (ERROR_JDC == addLocalRegVarScopesDownward(params, i + 1, statusFlagVar))
+							{
+								return ERROR_JDC;
+							}
+
 							break;
 						}
 					}
@@ -235,8 +252,7 @@ static enum JdcStatus getTempLocalRegVars(struct DecompilationParameters* params
 			for (int32_t modifiedReg = minReg; modifiedReg <= maxReg; modifiedReg++)
 			{
 				struct RegisterVariable* modifiedRegVar = getLocalRegVarByReg(params->currentFunc, modifiedReg);
-				if (isRegisterPointer(modifiedReg) ||
-					!doesInstructionModifyRegister(params, i, modifiedReg, 0, 0))
+				if (isRegisterPointer(modifiedReg) || !doesInstructionModifyRegister(params, i, modifiedReg, 0, 0))
 				{
 					continue;
 				}
@@ -245,13 +261,13 @@ static enum JdcStatus getTempLocalRegVars(struct DecompilationParameters* params
 				{
 					struct RegisterVariable* accessedRegVar = getLocalRegVarByReg(params->currentFunc, accessedReg);
 					if (isRegisterPointer(accessedReg) ||
-						!doesInstructionAccessRegister(params, i, accessedReg, 0, 0) || !accessedRegVar || !checkRegVarScope(params, accessedRegVar, i))
+						!doesInstructionAccessRegister(params, i, accessedReg, 0, 0) || !accessedRegVar || !checkRegVarScope(params, accessedRegVar, i, false))
 					{
 						continue;
 					}
 
 					bool doesAccessedRegVarChange = false;
-					int32_t scopeEndIndex = 0;
+					int32_t lastScopeIndex = 0;
 					for (int32_t j = i + 1; j <= params->currentFunc->lastInstructionIndex; j++)
 					{
 						bool overwrites = false;
@@ -267,11 +283,11 @@ static enum JdcStatus getTempLocalRegVars(struct DecompilationParameters* params
 						}
 						else if (doesInstructionAccessRegister(params, j, modifiedReg, 1, 0))
 						{
-							scopeEndIndex = j;
+							lastScopeIndex = j;
 						}
 					}
 
-					if (scopeEndIndex != 0)
+					if (lastScopeIndex != 0)
 					{
 						if (!modifiedRegVar)
 						{
@@ -284,7 +300,16 @@ static enum JdcStatus getTempLocalRegVars(struct DecompilationParameters* params
 							addedNewRegVar = true;
 						}
 
-						addRegVarScope(modifiedRegVar, i, scopeEndIndex);
+						if (ERROR_JDC == addLocalRegVarScopesUpward(params, i, modifiedRegVar))
+						{
+							return ERROR_JDC;
+						}
+
+						if (ERROR_JDC == addLocalRegVarScopesDownward(params, i + 1, modifiedRegVar))
+						{
+							return ERROR_JDC;
+						}
+
 						break;
 					}
 				}
@@ -295,15 +320,35 @@ static enum JdcStatus getTempLocalRegVars(struct DecompilationParameters* params
 	return SUCCESS_JDC;
 }
 
-static void getLocalRegVarScope(struct DecompilationParameters* params, int32_t upperStart, int32_t lowerStart, struct RegisterVariable* regVar)
+static enum JdcStatus addLocalRegVarScopesFromCondition(struct DecompilationParameters* params, struct Condition* condition, struct RegisterVariable* regVar)
 {
-	int32_t startIndex = params->currentFunc->firstInstructionIndex - 1;
-	int32_t endIndex = params->currentFunc->lastInstructionIndex + 1;
+	int32_t firstChainBodyIndex = getConditionChainFirstBodyInstruction(params, condition);
+	int32_t lastChainBodyIndex = getConditionChainLastBodyInstruction(params, condition);
 
-	for (int32_t i = upperStart; i >= params->currentFunc->firstInstructionIndex; i--)
+	if (ERROR_JDC == addLocalRegVarScopesUpward(params, condition->lastBodyIndex, regVar))
+	{
+		return ERROR_JDC;
+	}
+
+	if (ERROR_JDC == addLocalRegVarScopesDownward(params, lastChainBodyIndex + 1, regVar))
+	{
+		return ERROR_JDC;
+	}
+
+	if (ERROR_JDC == addLocalRegVarScopesUpward(params, firstChainBodyIndex - 1, regVar))
+	{
+		return ERROR_JDC;
+	}
+
+	return SUCCESS_JDC;
+}
+
+static enum JdcStatus addLocalRegVarScopesUpward(struct DecompilationParameters* params, int32_t startInstructionIndex, struct RegisterVariable* regVar)
+{
+	for (int32_t i = startInstructionIndex; i >= params->currentFunc->firstInstructionIndex; i--)
 	{
 		struct Condition* condition = getConditionFromLastBodyInstruction(params, i);
-		if (condition && i != upperStart && condition->conditionType != DO_WHILE_CT) // a do while loop will run atleast once
+		if (condition && i != startInstructionIndex && condition->conditionType != DO_WHILE_CT) // a do while loop will run atleast once
 		{
 			i = getConditionChainFirstBodyInstruction(params, condition);
 			continue;
@@ -312,15 +357,32 @@ static void getLocalRegVarScope(struct DecompilationParameters* params, int32_t 
 		bool overwrites = false;
 		if (doesInstructionModifyRegister(params, i, regVar->reg, 0, &overwrites) && overwrites)
 		{
-			startIndex = i;
+			if (ERROR_JDC == addRegVarScope(regVar, i, ASSIGNMENT_ONLY_ST))
+			{
+				return ERROR_JDC;
+			}
+
 			break;
+		}
+		else if (doesInstructionAccessRegister(params, i, regVar->reg, true, 0))
+		{
+			if (ERROR_JDC == addRegVarScope(regVar, i, WHOLE_INSTRUCTION_ST))
+			{
+				return ERROR_JDC;
+			}
 		}
 	}
 
-	for (int32_t i = lowerStart; i <= params->currentFunc->lastInstructionIndex; i++)
+	return SUCCESS_JDC;
+}
+
+static enum JdcStatus addLocalRegVarScopesDownward(struct DecompilationParameters* params, int32_t startInstructionIndex, struct RegisterVariable* regVar)
+{
+	struct RegVarScope* lastScope = 0;
+	for (int32_t i = startInstructionIndex; i <= params->currentFunc->lastInstructionIndex; i++)
 	{
 		struct Condition* condition = getConditionFromFirstBodyInstruction(params, i);
-		if (condition && i != lowerStart && condition->conditionType != DO_WHILE_CT)
+		if (condition && i != startInstructionIndex && condition->conditionType != DO_WHILE_CT)
 		{
 			i = getConditionChainLastBodyInstruction(params, condition);
 			continue;
@@ -328,22 +390,27 @@ static void getLocalRegVarScope(struct DecompilationParameters* params, int32_t 
 
 		if (doesInstructionAccessRegister(params, i, regVar->reg, 1, 0))
 		{
-			endIndex = i;
+			if (ERROR_JDC == addRegVarScope(regVar, i, WHOLE_INSTRUCTION_ST))
+			{
+				return ERROR_JDC;
+			}
+
+			lastScope = &regVar->scopes[regVar->numOfScopes - 1];
 		}
 
 		bool overwrites = false;
 		if (doesInstructionModifyRegister(params, i, regVar->reg, 0, &overwrites) && overwrites)
 		{
-			if (endIndex == params->currentFunc->lastInstructionIndex + 1)
-			{
-				endIndex = i;
-			}
-
 			break;
 		}
 	}
 
-	addRegVarScope(regVar, startIndex, endIndex);
+	if (lastScope)
+	{
+		lastScope->type = ACCESS_ONLY_ST;
+	}
+
+	return SUCCESS_JDC;
 }
 
 bool isRegisterAccessedBeforeInit(struct DecompilationParameters* params, int32_t startInstructionIndex, int32_t lastInstructionIndex, enum Register reg, bool ignoreInitialization, int32_t callNum)

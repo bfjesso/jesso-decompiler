@@ -1113,25 +1113,16 @@ bool validateName(struct DecompilationParameters* params, const char* name)
 	return true;
 }
 
-bool checkRegVarScope(struct DecompilationParameters* params, struct RegisterVariable* regVar, int32_t instructionIndex)
+bool checkRegVarScope(struct DecompilationParameters* params, struct RegisterVariable* regVar, int32_t instructionIndex, bool isRegVarDst)
 {
-	// the scope startIndex is when the reg is initialized, so the reg var needs to be decompiled when it is the dst but not as a src
-	// the scope endIndex is the last time the reg is accessed before it is initialized again, so as a src it still needs to be the reg var but not as the dst if the instruction also initializes the reg
-	bool isRegOverwritten = 0;
-	doesInstructionModifyRegister(params, instructionIndex, regVar->reg, 0, &isRegOverwritten);
-
 	for (int32_t i = 0; i < regVar->numOfScopes; i++)
 	{
-		if (isRegOverwritten)
+		struct RegVarScope* scope = &regVar->scopes[i];
+		if (scope->instructionIndex == instructionIndex)
 		{
-			if (instructionIndex >= regVar->scopes[i].startIndex && instructionIndex < regVar->scopes[i].endIndex)
-			{
-				return true;
-			}
-		}
-		else
-		{
-			if (instructionIndex > regVar->scopes[i].startIndex && instructionIndex <= regVar->scopes[i].endIndex)
+			if (scope->type == WHOLE_INSTRUCTION_ST ||
+				(scope->type == ASSIGNMENT_ONLY_ST && isRegVarDst) ||
+				(scope->type == ACCESS_ONLY_ST && !isRegVarDst))
 			{
 				return true;
 			}

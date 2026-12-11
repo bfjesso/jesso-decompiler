@@ -120,7 +120,7 @@ enum JdcStatus decompileReturningIntrinsic(struct DecompilationParameters* param
 	if (getAssignment)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
@@ -142,7 +142,7 @@ enum JdcStatus decompileReturningIntrinsic(struct DecompilationParameters* param
 		}
 
 		struct JdcStr decompiledOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, i, 1, &decompiledOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, i, true, false, &decompiledOperand))
 		{
 			freeJdcStr(&decompiledOperand);
 			return ERROR_JDC;
@@ -221,13 +221,13 @@ enum JdcStatus decompileVoidIntrinsic(struct DecompilationParameters* params, in
 		if ((intrinsic->opcode == STOS_X86 && i == 0) || intrinsic->opcode == MOVS_X86)
 		{
 			// the REP STOS/MOVS intrinsics take pointer(s) as arguments, so the reg in the mem address shouldnt be dereferenced
-			if (ERROR_JDC == decompileRegister(params, instructionIndex, -1, instruction->operands[i].memoryAddress.reg, true, false, false, &decompiledOperand, 0))
+			if (ERROR_JDC == decompileRegister(params, instructionIndex, -1, instruction->operands[i].memoryAddress.reg, true, false, false, false, &decompiledOperand, 0))
 			{
 				freeJdcStr(&decompiledOperand);
 				return ERROR_JDC;
 			}
 		}
-		else if (ERROR_JDC == decompileOperand(params, instructionIndex, i, 1, &decompiledOperand))
+		else if (ERROR_JDC == decompileOperand(params, instructionIndex, i, true, false, &decompiledOperand))
 		{
 			freeJdcStr(&decompiledOperand);
 			return ERROR_JDC;
@@ -245,7 +245,7 @@ enum JdcStatus decompileVoidIntrinsic(struct DecompilationParameters* params, in
 	if (intrinsic->opcode == INT_X86)
 	{
 		struct JdcStr code = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, instructionIndex, -1, CX_X86_REG, true, false, false, &code, 0))
+		if (ERROR_JDC == decompileRegister(params, instructionIndex, -1, CX_X86_REG, true, false, false, false, &code, 0))
 		{
 			freeJdcStr(&code);
 			return ERROR_JDC;
@@ -257,7 +257,7 @@ enum JdcStatus decompileVoidIntrinsic(struct DecompilationParameters* params, in
 	else if (intrinsic->opcode == MOVS_X86 || intrinsic->opcode == STOS_X86)
 	{
 		struct JdcStr count = initializeJdcStr();
-		if (ERROR_JDC == decompileRegister(params, instructionIndex, -1, CX_X86_REG, true, false, false, &count, 0))
+		if (ERROR_JDC == decompileRegister(params, instructionIndex, -1, CX_X86_REG, true, false, false, false, &count, 0))
 		{
 			freeJdcStr(&count);
 			return ERROR_JDC;

@@ -1009,7 +1009,7 @@ enum JdcStatus addRegVar(struct DecompilationParameters* params, struct DataType
 	return SUCCESS_JDC;
 }
 
-enum JdcStatus addRegVarScope(struct RegisterVariable* regVar, int32_t startIndex, int32_t endIndex)
+enum JdcStatus addRegVarScope(struct RegisterVariable* regVar, int32_t instructionIndex, enum RegVarScopeType type)
 {
 	struct RegVarScope* newScopes = (struct RegVarScope*)realloc(regVar->scopes, (regVar->numOfScopes + 1) * sizeof(struct RegVarScope));
 	if (!newScopes)
@@ -1018,8 +1018,8 @@ enum JdcStatus addRegVarScope(struct RegisterVariable* regVar, int32_t startInde
 	}
 
 	regVar->scopes = newScopes;
-	regVar->scopes[regVar->numOfScopes].startIndex = startIndex;
-	regVar->scopes[regVar->numOfScopes].endIndex = endIndex;
+	regVar->scopes[regVar->numOfScopes].instructionIndex = instructionIndex;
+	regVar->scopes[regVar->numOfScopes].type = type;
 	regVar->numOfScopes++;
 
 	return SUCCESS_JDC;

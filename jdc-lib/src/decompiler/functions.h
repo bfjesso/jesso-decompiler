@@ -55,7 +55,7 @@ static enum JdcStatus addStackVar(struct Function* function, int64_t offsetFromI
 
 enum JdcStatus addRegVar(struct DecompilationParameters* params, struct DataType* dataTypeRef, bool isArgument, enum Register reg);
 
-enum JdcStatus addRegVarScope(struct RegisterVariable* regVar, int32_t startIndex, int32_t endIndex);
+enum JdcStatus addRegVarScope(struct RegisterVariable* regVar, int32_t instructionIndex, enum RegVarScopeType type);
 
 static enum JdcStatus setRegVarDataType(struct DecompilationParameters* params, struct RegisterVariable* regVar);
 

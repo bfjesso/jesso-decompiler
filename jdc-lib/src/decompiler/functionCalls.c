@@ -56,7 +56,7 @@ enum JdcStatus decompileKnownFunctionCall(struct DecompilationParameters* params
 		for (int32_t i = 0; i < params->currentFunc->numOfRegVars; i++)
 		{
 			struct RegisterVariable* regVar = &params->currentFunc->regVars[i];
-			if (!regVar->isArgument && compareRegisters(regVar->reg, callee->returnReg) && checkRegVarScope(params, regVar, callInstructionIndex))
+			if (!regVar->isArgument && compareRegisters(regVar->reg, callee->returnReg) && checkRegVarScope(params, regVar, callInstructionIndex, true))
 			{
 				sprintfJdc(&decompiledCall, false, "%s = ", regVar->name.buffer);
 				isReturnRegLocalVar = true;
@@ -77,7 +77,7 @@ enum JdcStatus decompileKnownFunctionCall(struct DecompilationParameters* params
 		if (callee->regVars[i].isArgument)
 		{
 			struct JdcStr argStr = initializeJdcStr();
-			if (ERROR_JDC == decompileRegister(params, callInstructionIndex, -1, callee->regVars[i].reg, true, false, false, &argStr, 0))
+			if (ERROR_JDC == decompileRegister(params, callInstructionIndex, -1, callee->regVars[i].reg, true, false, false, false, &argStr, 0))
 			{
 				freeJdcStr(&argStr);
 				return ERROR_JDC;
@@ -127,7 +127,7 @@ enum JdcStatus decompileKnownFunctionCall(struct DecompilationParameters* params
 				addAssociatedInstruction(params->currentFunc, pushInstructionIndex);
 
 				struct JdcStr argStr = initializeJdcStr();
-				if (ERROR_JDC == decompileOperand(params, pushInstructionIndex, 0, 1, &argStr))
+				if (ERROR_JDC == decompileOperand(params, pushInstructionIndex, 0, true, false, &argStr))
 				{
 					freeJdcStr(&argStr);
 					return ERROR_JDC;
@@ -194,7 +194,7 @@ enum JdcStatus decompileUnknownFunctionCall(struct DecompilationParameters* para
 		for (int32_t i = 0; i < params->currentFunc->numOfRegVars; i++)
 		{
 			struct RegisterVariable* regVar = &params->currentFunc->regVars[i];
-			if (!regVar->isArgument && compareRegisters(regVar->reg, AX_X86_REG) && checkRegVarScope(params, regVar, callInstructionIndex))
+			if (!regVar->isArgument && compareRegisters(regVar->reg, AX_X86_REG) && checkRegVarScope(params, regVar, callInstructionIndex, true))
 			{
 				sprintfJdc(&decompiledCall, false, "%s = ", regVar->name.buffer);
 				isReturnRegLocalVar = true;
@@ -218,7 +218,7 @@ enum JdcStatus decompileUnknownFunctionCall(struct DecompilationParameters* para
 	{
 		struct RegisterVariable* regVar = 0;
 		decompiledRegArgs[i] = initializeJdcStr();
-		if (!decompileRegister(params, callInstructionIndex, -1, platformRegArgs[i], false, false, true, &decompiledRegArgs[i], &regVar))
+		if (!decompileRegister(params, callInstructionIndex, -1, platformRegArgs[i], false, false, true, false, &decompiledRegArgs[i], &regVar))
 		{
 			freeJdcStr(&decompiledRegArgs[i]);
 			break;
@@ -280,7 +280,7 @@ enum JdcStatus decompileUnknownFunctionCall(struct DecompilationParameters* para
 			}
 
 			decompiledStackArgs[numOfStackArgs] = initializeJdcStr();
-			if (decompileOperand(params, i, 0, 0, &decompiledStackArgs[numOfStackArgs]))
+			if (decompileOperand(params, i, 0, false, false, &decompiledStackArgs[numOfStackArgs]))
 			{
 				struct DataType dataType = { 0 };
 				if (ERROR_JDC == getOperandDataType(instruction->opcode, &instruction->operands[0], &dataType))
@@ -345,7 +345,7 @@ enum JdcStatus decompileUnknownFunctionCall(struct DecompilationParameters* para
 		strcatJdc(&decompiledCall, ")");
 
 		struct JdcStr functionPointer = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, callInstructionIndex, 0, 1, &functionPointer))
+		if (ERROR_JDC == decompileOperand(params, callInstructionIndex, 0, true, false, &functionPointer))
 		{
 			for (int32_t k = 0; k < maxStackArgs; k++)
 			{

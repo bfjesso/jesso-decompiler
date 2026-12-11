@@ -58,4 +58,4 @@ bool compareOperands(struct Operand* op1, struct Operand* op2);
 
 uint8_t getSizeOfOperand(struct Operand* operand);
 
-bool checkRegVarScope(struct DecompilationParameters* params, struct RegisterVariable* regVar, int32_t instructionIndex);
+bool checkRegVarScope(struct DecompilationParameters* params, struct RegisterVariable* regVar, int32_t instructionIndex, bool isRegVarDst);

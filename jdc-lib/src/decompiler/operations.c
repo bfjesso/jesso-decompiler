@@ -155,7 +155,7 @@ enum JdcStatus decompileOperation(struct DecompilationParameters* params, int32_
 static enum JdcStatus decompileBinaryOperation(struct DecompilationParameters* params, int32_t instructionIndex, bool getAssignment, const char* regularOperator, const char* assignmentOperator, struct JdcStr* result)
 {
 	struct JdcStr decompiledSecondOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, &decompiledSecondOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 	{
 		freeJdcStr(&decompiledSecondOperand);
 		return ERROR_JDC;
@@ -170,7 +170,7 @@ static enum JdcStatus decompileBinaryOperation(struct DecompilationParameters* p
 		}
 
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledSecondOperand);
@@ -180,7 +180,7 @@ static enum JdcStatus decompileBinaryOperation(struct DecompilationParameters* p
 		if (params->instructions[instructionIndex].numOfOperands == 3)
 		{
 			struct JdcStr decompiledThirdOperand = initializeJdcStr();
-			if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, true, &decompiledThirdOperand))
+			if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, true, false, &decompiledThirdOperand))
 			{
 				freeJdcStr(&decompiledFirstOperand);
 				freeJdcStr(&decompiledSecondOperand);
@@ -205,7 +205,7 @@ static enum JdcStatus decompileBinaryOperation(struct DecompilationParameters* p
 	if (params->instructions[instructionIndex].numOfOperands == 3)
 	{
 		struct JdcStr decompiledThirdOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, true, &decompiledThirdOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, true, false, &decompiledThirdOperand))
 		{
 			freeJdcStr(&decompiledSecondOperand);
 			freeJdcStr(&decompiledThirdOperand);
@@ -308,7 +308,7 @@ static enum JdcStatus decompileNZP(struct DecompilationParameters* params, int32
 static enum JdcStatus decompileLD(struct DecompilationParameters* params, int32_t instructionIndex, enum Register targetReg, bool getAssignment, bool notStatusFlag, struct JdcStr* result)
 {
 	struct JdcStr decompiledSecondOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, &decompiledSecondOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 	{
 		freeJdcStr(&decompiledSecondOperand);
 		return ERROR_JDC;
@@ -342,14 +342,14 @@ static enum JdcStatus decompileST(struct DecompilationParameters* params, int32_
 	}
 
 	struct JdcStr decompiledFirstOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, &decompiledFirstOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 	{
 		freeJdcStr(&decompiledFirstOperand);
 		return ERROR_JDC;
 	}
 
 	struct JdcStr decompiledSecondOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, &decompiledSecondOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, true, &decompiledSecondOperand))
 	{
 		freeJdcStr(&decompiledFirstOperand);
 		freeJdcStr(&decompiledSecondOperand);
@@ -371,14 +371,14 @@ static enum JdcStatus decompileArithmetic(struct DecompilationParameters* params
 	if (isOpcodeCmp(opcode) || opcode == ADD_X86 || opcode == SUB_X86)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledSecondOperand);
@@ -508,14 +508,14 @@ static enum JdcStatus decompileArithmetic(struct DecompilationParameters* params
 	else if (opcode == ADD_LC3)
 	{
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledSecondOperand);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr decompiledThirdOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, 1, &decompiledThirdOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, true, false, &decompiledThirdOperand))
 		{
 			freeJdcStr(&decompiledSecondOperand);
 			freeJdcStr(&decompiledThirdOperand);
@@ -571,14 +571,14 @@ static enum JdcStatus decompileAnd(struct DecompilationParameters* params, int32
 	if (opcode == AND_X86 || opcode == TEST_X86)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledSecondOperand);
@@ -686,14 +686,14 @@ static enum JdcStatus decompileAnd(struct DecompilationParameters* params, int32
 	else if (opcode == AND_LC3)
 	{
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledSecondOperand);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr decompiledThirdOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, 1, &decompiledThirdOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, true, false, &decompiledThirdOperand))
 		{
 			freeJdcStr(&decompiledSecondOperand);
 			freeJdcStr(&decompiledThirdOperand);
@@ -739,7 +739,7 @@ static enum JdcStatus decompileAnd(struct DecompilationParameters* params, int32
 			if (getAssignment)
 			{
 				struct JdcStr decompiledFirstOperand = initializeJdcStr();
-				if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+				if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 				{
 					freeJdcStr(&decompiledFirstOperand);
 					return ERROR_JDC;
@@ -772,7 +772,7 @@ static enum JdcStatus decompileIncDec(struct DecompilationParameters* params, in
 	if (getAssignment)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
@@ -796,7 +796,7 @@ static enum JdcStatus decompileIncDec(struct DecompilationParameters* params, in
 	if (targetReg == ZF_X86_REG)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
@@ -816,7 +816,7 @@ static enum JdcStatus decompileNeg(struct DecompilationParameters* params, int32
 	if (getAssignment)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
@@ -848,7 +848,7 @@ static enum JdcStatus decompileNeg(struct DecompilationParameters* params, int32
 	if (targetReg == CF_X86_REG || targetReg == OF_X86_REG)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
@@ -880,7 +880,7 @@ static enum JdcStatus decompileNot(struct DecompilationParameters* params, int32
 	if (params->instructions[instructionIndex].opcode == NOT_LC3)
 	{
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledSecondOperand);
 			return ERROR_JDC;
@@ -898,7 +898,7 @@ static enum JdcStatus decompileNot(struct DecompilationParameters* params, int32
 			}
 
 			struct JdcStr decompiledFirstOperand = initializeJdcStr();
-			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, &decompiledFirstOperand))
+			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 			{
 				freeJdcStr(&decompiledFirstOperand);
 				freeJdcStr(&notExpression);
@@ -925,7 +925,7 @@ static enum JdcStatus decompileNot(struct DecompilationParameters* params, int32
 	if (getAssignment)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
@@ -950,7 +950,7 @@ static enum JdcStatus decompileOr(struct DecompilationParameters* params, int32_
 		if (getAssignment)
 		{
 			struct JdcStr decompiledFirstOperand = initializeJdcStr();
-			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 			{
 				freeJdcStr(&decompiledFirstOperand);
 				return ERROR_JDC;
@@ -978,7 +978,7 @@ static enum JdcStatus decompileXor(struct DecompilationParameters* params, int32
 		if (getAssignment)
 		{
 			struct JdcStr decompiledFirstOperand = initializeJdcStr();
-			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 			{
 				freeJdcStr(&decompiledFirstOperand);
 				return ERROR_JDC;
@@ -1000,7 +1000,7 @@ static enum JdcStatus decompileXor(struct DecompilationParameters* params, int32
 static enum JdcStatus decompileBitTest(struct DecompilationParameters* params, int32_t instructionIndex, bool getAssignment, bool notStatusFlag, struct JdcStr* result)
 {
 	struct JdcStr decompiledFirstOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 	{
 		freeJdcStr(&decompiledFirstOperand);
 		return ERROR_JDC;
@@ -1017,7 +1017,7 @@ static enum JdcStatus decompileBitTest(struct DecompilationParameters* params, i
 	else
 	{
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledSecondOperand);
 			return ERROR_JDC;
@@ -1069,7 +1069,7 @@ static enum JdcStatus decompileBitSet(struct DecompilationParameters* params, in
 	}
 
 	struct JdcStr decompiledFirstOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 	{
 		freeJdcStr(&decompiledFirstOperand);
 		return ERROR_JDC;
@@ -1091,7 +1091,7 @@ static enum JdcStatus decompileBitSet(struct DecompilationParameters* params, in
 	else
 	{
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledSecondOperand);
@@ -1126,7 +1126,7 @@ static enum JdcStatus decompileBitReset(struct DecompilationParameters* params, 
 	}
 
 	struct JdcStr decompiledFirstOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 	{
 		freeJdcStr(&decompiledFirstOperand);
 		return ERROR_JDC;
@@ -1148,7 +1148,7 @@ static enum JdcStatus decompileBitReset(struct DecompilationParameters* params, 
 	else
 	{
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledSecondOperand);
@@ -1174,7 +1174,7 @@ static enum JdcStatus decompileBitReset(struct DecompilationParameters* params, 
 static enum JdcStatus decompileADC(struct DecompilationParameters* params, int32_t instructionIndex, bool getAssignment, struct JdcStr* result)
 {
 	struct JdcStr decompiledCF = initializeJdcStr();
-	if (!decompileRegister(params, instructionIndex, -1, CF_X86_REG, true, false, false, &decompiledCF, 0))
+	if (!decompileRegister(params, instructionIndex, -1, CF_X86_REG, true, false, false, false, &decompiledCF, 0))
 	{
 		freeJdcStr(&decompiledCF);
 		return ERROR_JDC;
@@ -1186,7 +1186,7 @@ static enum JdcStatus decompileADC(struct DecompilationParameters* params, int32
 		if (getAssignment)
 		{
 			struct JdcStr decompiledFirstOperand = initializeJdcStr();
-			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 			{
 				freeJdcStr(&decompiledCF);
 				freeJdcStr(&decompiledFirstOperand);
@@ -1207,7 +1207,7 @@ static enum JdcStatus decompileADC(struct DecompilationParameters* params, int32
 	}
 
 	struct JdcStr decompiledSecondOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 	{
 		freeJdcStr(&decompiledSecondOperand);
 		freeJdcStr(&decompiledCF);
@@ -1217,7 +1217,7 @@ static enum JdcStatus decompileADC(struct DecompilationParameters* params, int32
 	if (getAssignment)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledSecondOperand);
@@ -1242,7 +1242,7 @@ static enum JdcStatus decompileADC(struct DecompilationParameters* params, int32
 static enum JdcStatus decompileSBB(struct DecompilationParameters* params, int32_t instructionIndex, bool getAssignment, struct JdcStr* result)
 {
 	struct JdcStr decompiledCF = initializeJdcStr();
-	if (!decompileRegister(params, instructionIndex, -1, CF_X86_REG, true, false, false, &decompiledCF, 0))
+	if (!decompileRegister(params, instructionIndex, -1, CF_X86_REG, true, false, false, false, &decompiledCF, 0))
 	{
 		freeJdcStr(&decompiledCF);
 		return ERROR_JDC;
@@ -1255,7 +1255,7 @@ static enum JdcStatus decompileSBB(struct DecompilationParameters* params, int32
 		if (getAssignment)
 		{
 			struct JdcStr decompiledFirstOperand = initializeJdcStr();
-			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 			{
 				freeJdcStr(&decompiledCF);
 				freeJdcStr(&decompiledFirstOperand);
@@ -1276,7 +1276,7 @@ static enum JdcStatus decompileSBB(struct DecompilationParameters* params, int32
 	}
 
 	struct JdcStr decompiledSecondOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 	{
 		freeJdcStr(&decompiledSecondOperand);
 		freeJdcStr(&decompiledCF);
@@ -1286,7 +1286,7 @@ static enum JdcStatus decompileSBB(struct DecompilationParameters* params, int32
 	if (getAssignment)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledSecondOperand);
@@ -1311,7 +1311,7 @@ static enum JdcStatus decompileSBB(struct DecompilationParameters* params, int32
 static enum JdcStatus decompileFLD(struct DecompilationParameters* params, int32_t instructionIndex, bool getAssignment, struct JdcStr* result)
 {
 	struct JdcStr decompiledFirstOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 	{
 		freeJdcStr(&decompiledFirstOperand);
 		return ERROR_JDC;
@@ -1320,7 +1320,7 @@ static enum JdcStatus decompileFLD(struct DecompilationParameters* params, int32
 	if (getAssignment)
 	{
 		struct JdcStr decompiledST0 = initializeJdcStr();
-		if (!decompileRegister(params, instructionIndex, -1, ST0_X86_REG, true, false, false, &decompiledST0, 0))
+		if (!decompileRegister(params, instructionIndex, -1, ST0_X86_REG, true, false, false, true, &decompiledST0, 0))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledST0);
@@ -1342,7 +1342,7 @@ static enum JdcStatus decompileFLD(struct DecompilationParameters* params, int32
 static enum JdcStatus decompileIDIV(struct DecompilationParameters* params, int32_t instructionIndex, enum Register targetReg, bool getAssignment, struct JdcStr* result)
 {
 	struct JdcStr decompiledFirstOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 	{
 		freeJdcStr(&decompiledFirstOperand);
 		return ERROR_JDC;
@@ -1360,7 +1360,7 @@ static enum JdcStatus decompileIDIV(struct DecompilationParameters* params, int3
 		if (dxVar)
 		{
 			struct JdcStr decompiledAX = initializeJdcStr();
-			if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
+			if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, false, &decompiledAX, 0))
 			{
 				freeJdcStr(&decompiledFirstOperand);
 				freeJdcStr(&decompiledAX);
@@ -1385,7 +1385,7 @@ static enum JdcStatus decompileIDIV(struct DecompilationParameters* params, int3
 	else if (compareRegisters(targetReg, DX_X86_REG))
 	{
 		struct JdcStr decompiledAX = initializeJdcStr();
-		if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
+		if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, false, &decompiledAX, 0))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledAX);
@@ -1412,7 +1412,7 @@ static enum JdcStatus decompileIMUL(struct DecompilationParameters* params, int3
 		struct Operand* thirdOperand = &instruction->operands[2];
 
 		struct JdcStr decompiledThirdOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, 1, &decompiledThirdOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 2, true, false, &decompiledThirdOperand))
 		{
 			freeJdcStr(&decompiledThirdOperand);
 			return ERROR_JDC;
@@ -1421,7 +1421,7 @@ static enum JdcStatus decompileIMUL(struct DecompilationParameters* params, int3
 		if (getAssignment)
 		{
 			struct JdcStr decompiledFirstOperand = initializeJdcStr();
-			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+			if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 			{
 				freeJdcStr(&decompiledFirstOperand);
 				freeJdcStr(&decompiledThirdOperand);
@@ -1438,7 +1438,7 @@ static enum JdcStatus decompileIMUL(struct DecompilationParameters* params, int3
 			}
 
 			struct JdcStr decompiledSecondOperand = initializeJdcStr();
-			if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+			if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 			{
 				freeJdcStr(&decompiledFirstOperand);
 				freeJdcStr(&decompiledSecondOperand);
@@ -1462,7 +1462,7 @@ static enum JdcStatus decompileIMUL(struct DecompilationParameters* params, int3
 		}
 
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledSecondOperand);
 			freeJdcStr(&decompiledThirdOperand);
@@ -1482,7 +1482,7 @@ static enum JdcStatus decompileIMUL(struct DecompilationParameters* params, int3
 	// one operand form
 
 	struct JdcStr decompiledFirstOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 	{
 		freeJdcStr(&decompiledFirstOperand);
 		return ERROR_JDC;
@@ -1500,7 +1500,7 @@ static enum JdcStatus decompileIMUL(struct DecompilationParameters* params, int3
 		if (dxVar)
 		{
 			struct JdcStr decompiledAX = initializeJdcStr();
-			if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
+			if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, false, &decompiledAX, 0))
 			{
 				freeJdcStr(&decompiledAX);
 				freeJdcStr(&decompiledFirstOperand);
@@ -1524,14 +1524,14 @@ static enum JdcStatus decompileIMUL(struct DecompilationParameters* params, int3
 	}
 	else if (compareRegisters(targetReg, DX_X86_REG))
 	{
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr decompiledAX = initializeJdcStr();
-		if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
+		if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, false, &decompiledAX, 0))
 		{
 			freeJdcStr(&decompiledAX);
 			return ERROR_JDC;
@@ -1554,7 +1554,7 @@ static enum JdcStatus decompileCMOVcc(struct DecompilationParameters* params, in
 	}
 
 	struct JdcStr decompiledFirstOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 	{
 		freeJdcStr(&comparisonStr);
 		freeJdcStr(&decompiledFirstOperand);
@@ -1562,7 +1562,7 @@ static enum JdcStatus decompileCMOVcc(struct DecompilationParameters* params, in
 	}
 
 	struct JdcStr decompiledSecondOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 	{
 		freeJdcStr(&comparisonStr);
 		freeJdcStr(&decompiledFirstOperand);
@@ -1597,7 +1597,7 @@ static enum JdcStatus decompileSETcc(struct DecompilationParameters* params, int
 	if (getAssignment)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&comparisonStr);
 			freeJdcStr(&decompiledFirstOperand);
@@ -1629,7 +1629,7 @@ static enum JdcStatus decompilePop(struct DecompilationParameters* params, int32
 			stackOffset--;
 			if (stackOffset == 0)
 			{
-				if (ERROR_JDC == decompileOperand(params, i, 0, 1, &value))
+				if (ERROR_JDC == decompileOperand(params, i, 0, true, false, &value))
 				{
 					freeJdcStr(&value);
 					return ERROR_JDC;
@@ -1662,7 +1662,7 @@ static enum JdcStatus decompilePop(struct DecompilationParameters* params, int32
 	if (getAssignment)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
@@ -1714,14 +1714,14 @@ static enum JdcStatus decompileXCHG(struct DecompilationParameters* params, int3
 	if (getAssignment)
 	{
 		struct JdcStr decompiledFirstOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			return ERROR_JDC;
 		}
 
 		struct JdcStr decompiledSecondOperand = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, true, &decompiledSecondOperand))
 		{
 			freeJdcStr(&decompiledFirstOperand);
 			freeJdcStr(&decompiledSecondOperand);
@@ -1744,14 +1744,14 @@ static enum JdcStatus decompileXCHG(struct DecompilationParameters* params, int3
 
 	if (firstOperand->type == REGISTER_OPERAND && compareRegisters(firstOperand->reg, targetReg))
 	{
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, result))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, result))
 		{
 			return ERROR_JDC;
 		}
 	}
 	else
 	{
-		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, result))
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, false, result))
 		{
 			return ERROR_JDC;
 		}
@@ -1774,14 +1774,14 @@ static enum JdcStatus decompileCMPXCHG(struct DecompilationParameters* params, i
 	}
 
 	struct JdcStr decompiledAX = initializeJdcStr();
-	if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, &decompiledAX, 0))
+	if (!decompileRegister(params, instructionIndex, -1, AX_X86_REG, true, false, false, false, &decompiledAX, 0))
 	{
 		freeJdcStr(&decompiledAX);
 		return ERROR_JDC;
 	}
 
 	struct JdcStr decompiledFirstOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, 1, &decompiledFirstOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
 	{
 		freeJdcStr(&decompiledAX);
 		freeJdcStr(&decompiledFirstOperand);
@@ -1799,7 +1799,7 @@ static enum JdcStatus decompileCMPXCHG(struct DecompilationParameters* params, i
 	}
 
 	struct JdcStr decompiledSecondOperand = initializeJdcStr();
-	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, 1, &decompiledSecondOperand))
+	if (ERROR_JDC == decompileOperand(params, instructionIndex, 1, true, false, &decompiledSecondOperand))
 	{
 		freeJdcStr(&decompiledAX);
 		freeJdcStr(&decompiledFirstOperand);

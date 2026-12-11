@@ -3,10 +3,17 @@
 #include "../fileStructs.h"
 #include "dataTypes.h"
 
+enum RegVarScopeType
+{
+	WHOLE_INSTRUCTION_ST,
+	ASSIGNMENT_ONLY_ST,
+	ACCESS_ONLY_ST
+};
+
 struct RegVarScope
 {
-	int32_t startIndex; // instruction that initialzes the reg
-	int32_t endIndex; // last instruction that accesses the reg before it is initialized again
+	int32_t instructionIndex;
+	enum RegVarScopeType type;
 };
 
 struct RegisterVariable

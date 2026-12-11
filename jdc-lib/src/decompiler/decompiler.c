@@ -317,7 +317,7 @@ static enum JdcStatus declareAllLocalVariables(struct DecompilationParameters* p
 			dataTypeToStr(localRegVar->dataType, params->useStdInt, &typeStr);
 
 			struct RegisterVariable* regArg = getRegArgByReg(params->currentFunc, localRegVar->reg);
-			if (regArg && checkRegVarScope(params, localRegVar, params->currentFunc->firstInstructionIndex))
+			if (regArg && checkRegVarScope(params, localRegVar, params->currentFunc->firstInstructionIndex, true))
 			{
 				if (doDataTypesRequireCasting(localRegVar->dataType, regArg->dataType, params->isa))
 				{

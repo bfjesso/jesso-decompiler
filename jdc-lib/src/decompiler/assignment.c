@@ -44,7 +44,7 @@ bool doesInstructionAssignToOperand(struct DecompilationParameters* params, int3
 		else if (operand->type == REGISTER_OPERAND)
 		{
 			struct RegisterVariable* regVar = getLocalRegVarByReg(params->currentFunc, operand->reg);
-			return regVar && !regVar->isArgument && checkRegVarScope(params, regVar, instructionIndex);
+			return regVar && !regVar->isArgument && checkRegVarScope(params, regVar, instructionIndex, true);
 		}
 	}
 
@@ -54,7 +54,7 @@ bool doesInstructionAssignToOperand(struct DecompilationParameters* params, int3
 struct RegisterVariable* doesInstructionAssignToRegVar(struct DecompilationParameters* params, int32_t instructionIndex, enum Register reg)
 {
 	struct RegisterVariable* regVar = getLocalRegVarByReg(params->currentFunc, reg);
-	if (regVar && !regVar->isArgument && doesInstructionModifyRegister(params, instructionIndex, reg, 0, 0) && checkRegVarScope(params, regVar, instructionIndex))
+	if (regVar && !regVar->isArgument && doesInstructionModifyRegister(params, instructionIndex, reg, 0, 0) && checkRegVarScope(params, regVar, instructionIndex, true))
 	{
 		return regVar;
 	}

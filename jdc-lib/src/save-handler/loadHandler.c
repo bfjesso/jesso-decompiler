@@ -201,8 +201,8 @@ enum JdcStatus getAllFunctionsFromJdcSaveFile(const wchar_t* savePath, struct Fu
 			regVar->scopes = (struct RegVarScope*)calloc(regVar->numOfScopes, sizeof(struct RegVarScope));
 			for (int32_t k = 0; k < regVar->numOfScopes; k++)
 			{
-				readAndUpdateOffset(file, &regVar->scopes[k].startIndex, sizeof(regVar->scopes[k].startIndex), &currentFileOffset);
-				readAndUpdateOffset(file, &regVar->scopes[k].endIndex, sizeof(regVar->scopes[k].endIndex), &currentFileOffset);
+				readAndUpdateOffset(file, &regVar->scopes[k].instructionIndex, sizeof(regVar->scopes[k].instructionIndex), &currentFileOffset);
+				readAndUpdateOffset(file, &regVar->scopes[k].type, sizeof(regVar->scopes[k].type), &currentFileOffset);
 			}
 
 			size_t varNameBufferSize = 0;
