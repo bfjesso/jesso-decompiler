@@ -2,6 +2,7 @@
 #include "functions.h"
 #include "functionCalls.h"
 #include "intrinsics.h"
+#include "returnStatements.h"
 #include "../file-handler/fileHandler.h"
 
 // this is used for name validation and syntax highlighting
@@ -595,6 +596,12 @@ bool doesInstructionAccessRegister(struct DecompilationParameters* params, int32
 		}
 
 		return false;
+	}
+
+	if (compareRegisters(params->currentFunc->returnReg, reg) &&
+		checkForReturnStatement(params, instructionIndex))
+	{
+		return true;
 	}
 
 	struct Function* callee;
