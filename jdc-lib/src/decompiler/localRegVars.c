@@ -111,7 +111,7 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 
 				for (int32_t k = minReg; k <= maxReg; k++)
 				{
-					if (isRegisterPointer(k))
+					if (isRegisterPointer(k) || modifiedRegs[k])
 					{
 						continue;
 					}
