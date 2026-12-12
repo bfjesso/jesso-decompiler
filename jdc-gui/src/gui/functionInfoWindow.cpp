@@ -335,6 +335,6 @@ ScopesDialog::ScopesDialog(wxWindow* parent, DisassembledInstruction* instructio
 	}
 
 	sizer->Add(grid, 1, wxEXPAND | wxALL, 10);
-	SetSizerAndFit(sizer);
+	SetSizer(sizer);
 	SetMinSize(wxSize(200, 200));
 }
