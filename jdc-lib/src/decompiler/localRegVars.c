@@ -429,8 +429,15 @@ bool isRegisterAccessedBeforeInit(struct DecompilationParameters* params, int32_
 
 	for (int32_t i = startInstructionIndex; i <= lastInstructionIndex; i++)
 	{
-		if (doesInstructionAccessRegister(params, i, reg, 1, 0))
+		struct DisassembledInstruction* instruction = &params->instructions[i];
+
+		if (doesInstructionAccessRegister(params, i, reg, true, 0))
 		{
+			if (instruction->operands[0].type == REGISTER_OPERAND && doesInstructionModifyOperand(params, i, 0, 0))
+			{
+				return isRegisterAccessedBeforeInit(params, i + 1, lastInstructionIndex, instruction->operands[0].reg, ignoreInitialization, callNum + 1);
+			}
+
 			return true;
 		}
 
@@ -453,7 +460,6 @@ bool isRegisterAccessedBeforeInit(struct DecompilationParameters* params, int32_
 			return false;
 		}
 
-		struct DisassembledInstruction* instruction = &(params->instructions[i]);
 		if (isOpcodeJmp(instruction->opcode) || isOpcodeJcc(instruction->opcode))
 		{
 			int32_t dstIndex = findInstructionByAddress(params->instructions, params->numOfInstructions, resolveJmpChain(params, i));
