@@ -455,7 +455,7 @@ static bool isRegInitialized(struct DecompilationParameters* params, int32_t sta
 	for (int32_t i = startInstructionIndex; i >= minInstructionIndex; i--)
 	{
 		struct Condition* cond = getConditionFromLastBodyInstruction(params, i);
-		if (cond && i != startInstructionIndex)
+		if (cond && i != startInstructionIndex && cond->conditionType != DO_WHILE_CT)
 		{
 			if (cond->conditionType == ELSE_CT)
 			{
@@ -508,7 +508,7 @@ static bool isStackVarInitialized(struct DecompilationParameters* params, int32_
 	for (int32_t i = startInstructionIndex; i >= minInstructionIndex; i--)
 	{
 		struct Condition* cond = getConditionFromLastBodyInstruction(params, i);
-		if (cond && i != startInstructionIndex)
+		if (cond && i != startInstructionIndex && cond->conditionType != DO_WHILE_CT)
 		{
 			if (cond->conditionType == ELSE_CT)
 			{
@@ -581,7 +581,7 @@ bool getStackArgInitializer(struct DecompilationParameters* params, int32_t call
 	for (int32_t i = callInstructionIndex - 1; i >= params->currentFunc->firstInstructionIndex; i--)
 	{
 		struct Condition* condition = getConditionFromLastBodyInstruction(params, i);
-		if (condition)
+		if (condition && condition->conditionType != DO_WHILE_CT)
 		{
 			i = getConditionChainFirstBodyInstruction(params, condition);
 			continue;

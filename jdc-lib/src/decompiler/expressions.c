@@ -493,8 +493,7 @@ enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t
 		}
 
 		struct Condition* condition = getConditionFromLastBodyInstruction(params, i);
-		if (condition &&
-			(i != instructionIndex - 1 || condition->conditionType != DO_WHILE_CT)) // this is if decompileReg is called from decompileComparison
+		if (condition && i != instructionIndex - 1 && condition->conditionType != DO_WHILE_CT)
 		{
 			i = getConditionChainFirstBodyInstruction(params, condition);
 			continue;

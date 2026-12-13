@@ -250,7 +250,7 @@ enum JdcStatus decompileUnknownFunctionCall(struct DecompilationParameters* para
 	for (int32_t i = callInstructionIndex - 1; i >= params->currentFunc->firstInstructionIndex; i--)
 	{
 		struct Condition* condition = getConditionFromLastBodyInstruction(params, i);
-		if (condition)
+		if (condition && condition->conditionType != DO_WHILE_CT)
 		{
 			i = getConditionChainFirstBodyInstruction(params, condition);
 			continue;
