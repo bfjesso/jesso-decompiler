@@ -433,7 +433,7 @@ bool isRegisterAccessedBeforeInit(struct DecompilationParameters* params, int32_
 
 		if (doesInstructionAccessRegister(params, i, reg, true, 0))
 		{
-			if (instruction->operands[0].type == REGISTER_OPERAND && doesInstructionModifyOperand(params, i, 0, 0))
+			if (instruction->numOfOperands > 0 && instruction->operands[0].type == REGISTER_OPERAND && doesInstructionModifyOperand(params, i, 0, 0))
 			{
 				return isRegisterAccessedBeforeInit(params, i + 1, lastInstructionIndex, instruction->operands[0].reg, ignoreInitialization, callNum + 1);
 			}
