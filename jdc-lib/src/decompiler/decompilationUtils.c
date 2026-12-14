@@ -598,12 +598,6 @@ bool doesInstructionAccessRegister(struct DecompilationParameters* params, int32
 		return false;
 	}
 
-	if (compareRegisters(params->currentFunc->returnReg, reg) &&
-		checkForReturnStatement(params, instructionIndex))
-	{
-		return true;
-	}
-
 	struct Function* callee;
 	if (checkForKnownFunctionCall(params, instructionIndex, &callee) && callee)
 	{
@@ -634,6 +628,11 @@ bool doesInstructionAccessRegister(struct DecompilationParameters* params, int32
 				return true;
 			}
 		}
+	}
+	else if (compareRegisters(params->currentFunc->returnReg, reg) &&
+		checkForReturnStatement(params, instructionIndex))
+	{
+		return true;
 	}
 
 	for (int32_t i = 0; i < instruction->numOfOperands; i++)
