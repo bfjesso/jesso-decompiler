@@ -83,11 +83,11 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 
 	// checking for registers that are modified in a condition
 	bool modifiedRegs[NUM_OF_REGISTERS] = { 0 };
-	bool initializedRegs[NUM_OF_REGISTERS] = { 0 };
+	bool accessedRegs[NUM_OF_REGISTERS] = { 0 };
 	for (int32_t i = 0; i < params->currentFunc->numOfConditions; i++)
 	{
 		memset(modifiedRegs, false, NUM_OF_REGISTERS);
-		memset(initializedRegs, false, NUM_OF_REGISTERS);
+		memset(accessedRegs, false, NUM_OF_REGISTERS);
 
 		struct Condition* condition = &params->currentFunc->conditions[i];
 		if (condition->firstBodyIndex != -1 && condition->lastBodyIndex != -1)
@@ -114,70 +114,54 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 						continue;
 					}
 
+					if (doesInstructionAccessRegister(params, j, k, true, 0))
+					{
+						accessedRegs[k] = true;
+					}
+
 					bool overwrites = 0;
 					if (doesInstructionModifyRegister(params, j, k, 0, &overwrites))
 					{
 						modifiedRegs[k] = true;
-						initializedRegs[k] = overwrites;
-					}
-				}
-			}
 
-			// checking if the modified regs are accessed before being overwritten after the condition
-			for (int32_t j = minReg; j <= maxReg; j++)
-			{
-				if (!modifiedRegs[j])
-				{
-					continue;
-				}
-				else if (initializedRegs[j] && condition->conditionType == DO_WHILE_CT) // a do while will run at least once. if the reg is initialized, it does not need to be a reg var
-				{
-					continue;
-				}
-
-				struct RegisterVariable* existingRegVar = getLocalRegVarByReg(params->currentFunc, j);
-
-				if ((condition->conditionType == WHILE_CT || condition->conditionType == DO_WHILE_CT))
-				{
-					// if condition is a loop, it needs to check from the start of it since the code can run more than once
-					if (isRegisterAccessedBeforeInit(params, condition->firstBodyIndex, condition->lastBodyIndex, j, true, 0))
-					{
-						if (existingRegVar)
+						if (overwrites && !accessedRegs[k] && condition->conditionType == DO_WHILE_CT) // a do while will run at least once. if the reg is initialized, it does not need to be a reg var
 						{
-							addLocalRegVarScopesFromCondition(params, condition, existingRegVar);
+							continue;
 						}
-						else
+
+						// checking if the modified reg is accessed before being overwritten after the condition
+						struct RegisterVariable* existingRegVar = getLocalRegVarByReg(params->currentFunc, k);
+						int32_t firstChainBodyIndex = getConditionChainFirstBodyInstruction(params, condition);
+						int32_t lastChainBodyIndex = getConditionChainLastBodyInstruction(params, condition);
+
+						bool shouldBeRegVar = false;
+						if ((condition->conditionType == WHILE_CT || condition->conditionType == DO_WHILE_CT) && // if condition is a loop, it needs to check from the start of it since the code can run more than once
+							isRegisterAccessedBeforeInit(params, condition->firstBodyIndex, condition->lastBodyIndex, k, true, 0))
 						{
-							if (ERROR_JDC == addRegVar(params, 0, 0, j))
+							shouldBeRegVar = true;
+						}
+						else if (isRegisterAccessedBeforeInit(params, lastChainBodyIndex + 1, params->currentFunc->lastInstructionIndex, k, 0, 0))
+						{
+							shouldBeRegVar = true;
+						}
+
+						if (shouldBeRegVar)
+						{
+							if (existingRegVar)
 							{
-								return ERROR_JDC;
+								addLocalRegVarScopesFromCondition(params, condition, existingRegVar);
 							}
+							else
+							{
+								if (ERROR_JDC == addRegVar(params, 0, 0, k))
+								{
+									return ERROR_JDC;
+								}
 
-							struct RegisterVariable* newRegVar = &params->currentFunc->regVars[params->currentFunc->numOfRegVars - 1];
-							addLocalRegVarScopesFromCondition(params, condition, newRegVar);
+								struct RegisterVariable* newRegVar = &params->currentFunc->regVars[params->currentFunc->numOfRegVars - 1];
+								addLocalRegVarScopesFromCondition(params, condition, newRegVar);
+							}
 						}
-
-						continue;
-					}
-				}
-
-				int32_t firstChainBodyIndex = getConditionChainFirstBodyInstruction(params, condition);
-				int32_t lastChainBodyIndex = getConditionChainLastBodyInstruction(params, condition);
-				if (isRegisterAccessedBeforeInit(params, lastChainBodyIndex + 1, params->currentFunc->lastInstructionIndex, j, 0, 0))
-				{
-					if (existingRegVar)
-					{
-						addLocalRegVarScopesFromCondition(params, condition, existingRegVar);
-					}
-					else
-					{
-						if (ERROR_JDC == addRegVar(params, 0, 0, j))
-						{
-							return ERROR_JDC;
-						}
-
-						struct RegisterVariable* newRegVar = &params->currentFunc->regVars[params->currentFunc->numOfRegVars - 1];
-						addLocalRegVarScopesFromCondition(params, condition, newRegVar);
 					}
 				}
 			}
@@ -325,6 +309,14 @@ static enum JdcStatus addLocalRegVarScopesFromCondition(struct DecompilationPara
 	if (ERROR_JDC == addLocalRegVarScopesUpward(params, condition->lastBodyIndex, regVar))
 	{
 		return ERROR_JDC;
+	}
+
+	if (condition->conditionType == DO_WHILE_CT || condition->conditionType == WHILE_CT)
+	{
+		if (ERROR_JDC == addLocalRegVarScopesDownward(params, condition->firstBodyIndex, regVar))
+		{
+			return ERROR_JDC;
+		}
 	}
 
 	if (ERROR_JDC == addLocalRegVarScopesDownward(params, lastChainBodyIndex + 1, regVar))
