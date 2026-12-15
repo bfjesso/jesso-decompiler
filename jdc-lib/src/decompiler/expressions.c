@@ -524,6 +524,14 @@ enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t
 			finished = overwrites || isInstructionReturningIntrinsic(instruction, 0);
 		}
 
+		if (!finished && localRegVar && checkRegVarScope(params, localRegVar, i, isRegAssignedTo))
+		{
+			expressions[expressionIndex].jdcStr = initializeJdcStr();
+			strcpyJdc(&expressions[expressionIndex], localRegVar->name.buffer);
+			expressionIndex++;
+			finished = true;
+		}
+
 		if (expressionIndex >= expressionsBufferSize)
 		{
 			expressionsBufferSize += 5;
