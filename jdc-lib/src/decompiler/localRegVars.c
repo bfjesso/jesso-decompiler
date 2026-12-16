@@ -92,6 +92,12 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 		struct Condition* condition = &params->currentFunc->conditions[i];
 		if (condition->firstBodyIndex != -1 && condition->lastBodyIndex != -1)
 		{
+			if (checkForReturnStatement(params, condition->lastBodyIndex) ||
+				doesInstructionGenerateInterruptOrException(&params->instructions[condition->lastBodyIndex]))
+			{
+				continue;
+			}
+
 			for (int32_t j = condition->firstBodyIndex; j <= condition->lastBodyIndex; j++)
 			{
 				struct Condition* cond = getConditionFromFirstBodyInstruction(params, j);
@@ -99,12 +105,6 @@ static enum JdcStatus getLocalRegVarsFromConditions(struct DecompilationParamete
 				{
 					j = getConditionChainLastBodyInstruction(params, cond);
 					continue;
-				}
-
-				if (checkForReturnStatement(params, j) || doesInstructionGenerateInterruptOrException(&params->instructions[j]))
-				{
-					memset(modifiedRegs, false, NUM_OF_REGISTERS); // no regs are accessed after the condition because execution doesnt continue
-					break;
 				}
 
 				for (int32_t k = minReg; k <= maxReg; k++)
