@@ -210,11 +210,6 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 		addedDisplacement = true;
 	}
 
-	if (addedDisplacement)
-	{
-		wrapJdcStrInParentheses(&memAddrStr);
-	}
-
 	if (!isOpcodeLEA(instruction->opcode))
 	{
 		struct JdcStr typeStr = initializeJdcStr();
@@ -224,6 +219,11 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 	}
 	else
 	{
+		if (addedDisplacement)
+		{
+			wrapJdcStrInParentheses(&memAddrStr);
+		}
+
 		strcatJdc(result, memAddrStr.buffer);
 	}
 
