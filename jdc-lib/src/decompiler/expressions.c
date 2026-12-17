@@ -440,34 +440,12 @@ enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t
 				*regVarRef = localRegVar;
 			}
 
-			if (isRegisterStatusFlag(targetReg))
-			{
-				return sprintfJdc(result, false, "%s%s", notStatusFlag ? "!" : "", localRegVar->name.buffer);
-			}
-
-			if (isRegisterHighByte(targetReg) && !isRegisterHighByte(localRegVar->reg))
-			{
-				return sprintfJdc(result, false, "(%s & 0xF0)", localRegVar->name.buffer);
-			}
-
-			struct DataType targetType = { 0 };
-			if (ERROR_JDC == getRegisterDataType(&params->instructions[instructionIndex], operandNum, targetReg, &targetType))
+			if (ERROR_JDC == decompileRegVar(params, instructionIndex, operandNum, targetReg, localRegVar, notStatusFlag, isRegAssignedTo, result))
 			{
 				return ERROR_JDC;
 			}
 
-			if (doDataTypesRequireCasting(targetType, localRegVar->dataType, params->isa) &&
-				!doesInstructionModifyRegister(params, instructionIndex, targetReg, 0, 0))
-			{
-				struct JdcStr targetTypeStr = initializeJdcStr();
-				dataTypeToStr(targetType, params->useStdInt, &targetTypeStr);
-
-				sprintfJdc(result, false, "(%s)%s", targetTypeStr.buffer, localRegVar->name.buffer);
-				freeJdcStr(&targetTypeStr);
-				return SUCCESS_JDC;
-			}
-
-			return strcpyJdc(result, localRegVar->name.buffer);
+			return SUCCESS_JDC;
 		}
 	}
 
@@ -527,7 +505,11 @@ enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t
 		if (!finished && localRegVar && checkRegVarScope(params, localRegVar, i, isRegAssignedTo))
 		{
 			expressions[expressionIndex].jdcStr = initializeJdcStr();
-			strcpyJdc(&expressions[expressionIndex], localRegVar->name.buffer);
+			if (ERROR_JDC == decompileRegVar(params, ogInstructionIndex, operandNum, targetReg, localRegVar, notStatusFlag, isRegAssignedTo, &(expressions[expressionIndex].jdcStr)))
+			{
+				return ERROR_JDC;
+			}
+
 			expressionIndex++;
 			finished = true;
 		}
@@ -566,31 +548,9 @@ enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t
 		if (!stopAfterFuncCall && regArg) // stopAfterFuncCall is used when decompiling unknown func call reg args. i am chosing not to assume the current func's reg args are implicitly passed to unknown calls
 		{
 			expressions[expressionIndex].jdcStr = initializeJdcStr();
-
-			if (isRegisterHighByte(targetReg) && !isRegisterHighByte(regArg->reg))
+			if (ERROR_JDC == decompileRegVar(params, ogInstructionIndex, operandNum, targetReg, regArg, notStatusFlag, isRegAssignedTo, &(expressions[expressionIndex].jdcStr)))
 			{
-				sprintfJdc(&expressions[expressionIndex].jdcStr, false, "(%s & 0xF0)", regArg->name.buffer);
-			}
-			else
-			{
-				struct DataType targetType = { 0 };
-				if (ERROR_JDC == getRegisterDataType(&params->instructions[ogInstructionIndex], operandNum, targetReg, &targetType))
-				{
-					return ERROR_JDC;
-				}
-
-				if (doDataTypesRequireCasting(targetType, regArg->dataType, params->isa))
-				{
-					struct JdcStr targetTypeStr = initializeJdcStr();
-					dataTypeToStr(targetType, params->useStdInt, &targetTypeStr);
-
-					sprintfJdc(&expressions[expressionIndex].jdcStr, false, "(%s)%s", targetTypeStr.buffer, regArg->name.buffer);
-					freeJdcStr(&targetTypeStr);
-				}
-				else
-				{
-					strcpyJdc(&expressions[expressionIndex].jdcStr, regArg->name.buffer);
-				}
+				return ERROR_JDC;
 			}
 
 			expressionIndex++;
@@ -645,6 +605,50 @@ enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t
 	}
 
 	return SUCCESS_JDC;
+}
+
+static enum JdcStatus decompileRegVar(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, enum Register targetReg, struct RegisterVariable* regVar, bool notStatusFlag, bool isRegAssignedTo, struct JdcStr* result)
+{
+	if (!regVar)
+	{
+		return ERROR_JDC;
+	}
+
+	if (isRegisterStatusFlag(targetReg))
+	{
+		return sprintfJdc(result, false, "%s%s", notStatusFlag ? "!" : "", regVar->name.buffer);
+	}
+
+	if (isRegisterHighByte(targetReg) && !isRegisterHighByte(regVar->reg))
+	{
+		return sprintfJdc(result, false, "(%s & 0xF0)", regVar->name.buffer);
+	}
+
+	struct DataType targetType = { 0 };
+	if (ERROR_JDC == getRegisterDataType(&params->instructions[instructionIndex], operandNum, targetReg, &targetType))
+	{
+		return ERROR_JDC;
+	}
+
+	if (doDataTypesRequireCasting(targetType, regVar->dataType, params->isa))
+	{
+		struct JdcStr targetTypeStr = initializeJdcStr();
+		dataTypeToStr(targetType, params->useStdInt, &targetTypeStr);
+
+		if (isRegAssignedTo)
+		{
+			sprintfJdc(result, false, "*(%s*)(&%s)", targetTypeStr.buffer, regVar->name.buffer);
+		}
+		else
+		{
+			sprintfJdc(result, false, "(%s)%s", targetTypeStr.buffer, regVar->name.buffer);
+		}
+
+		freeJdcStr(&targetTypeStr);
+		return SUCCESS_JDC;
+	}
+
+	return strcpyJdc(result, regVar->name.buffer);
 }
 
 enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32_t conditionalInstructionIndex, bool invertOperator, struct JdcStr* result)
