@@ -9,9 +9,9 @@ struct Expression
 
 enum JdcStatus decompileOperand(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, bool defaultToReg, bool isOperandAssignedTo, struct JdcStr* result);
 
-static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, struct JdcStr* result);
+static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, bool isMemoryAssignedTo, struct JdcStr* result);
 
-static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, int64_t offsetFromInitSP, struct JdcStr* result);
+static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, int64_t offsetFromInitSP, bool isStackVarAssignedTo, struct JdcStr* result);
 
 enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, enum Register targetReg, bool defaultToReg, bool notStatusFlag, bool stopAfterFuncCall, bool isRegAssignedTo, struct JdcStr* result, struct RegisterVariable** regVarRef);
 

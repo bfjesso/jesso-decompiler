@@ -58,7 +58,7 @@ enum JdcStatus decompileOperand(struct DecompilationParameters* params, int32_t 
 	}
 	else if (operand->type == MEMORY_OPERAND)
 	{
-		return decompileMemoryAddress(params, instructionIndex, operandNum, result);
+		return decompileMemoryAddress(params, instructionIndex, operandNum, isOperandAssignedTo, result);
 	}
 	else if (operand->type == REGISTER_OPERAND)
 	{
@@ -68,7 +68,7 @@ enum JdcStatus decompileOperand(struct DecompilationParameters* params, int32_t 
 	return ERROR_JDC;
 }
 
-static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, struct JdcStr* result)
+static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, bool isMemoryAssignedTo, struct JdcStr* result)
 {
 	struct DisassembledInstruction* instruction = &params->instructions[instructionIndex];
 	struct MemoryAddress* memAddress = &instruction->operands[operandNum].memoryAddress;
@@ -76,7 +76,7 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 	int64_t offsetFromInitSP = 0;
 	if (isMemAddressStackVar(params, instructionIndex, memAddress, &offsetFromInitSP))
 	{
-		return decompileStackVar(params, instructionIndex, operandNum, offsetFromInitSP, result);
+		return decompileStackVar(params, instructionIndex, operandNum, offsetFromInitSP, isMemoryAssignedTo, result);
 	}
 
 	struct DataType memAddrType = { 0 };
@@ -231,7 +231,7 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 	return SUCCESS_JDC;
 }
 
-static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, int64_t offsetFromInitSP, struct JdcStr* result)
+static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, int64_t offsetFromInitSP, bool isStackVarAssignedTo, struct JdcStr* result)
 {
 	struct StackVariable* stackVar = getStackVarByOffset(params->currentFunc, offsetFromInitSP);
 	if (!stackVar)
@@ -345,7 +345,14 @@ static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, 
 			}
 			else
 			{
-				sprintfJdc(result, false, "(%s)%s", newTypeStr.buffer, stackVar->name.buffer);
+				if (isStackVarAssignedTo)
+				{
+					sprintfJdc(result, false, "*(%s*)(&%s)", newTypeStr.buffer, stackVar->name.buffer);
+				}
+				else
+				{
+					sprintfJdc(result, false, "(%s)%s", newTypeStr.buffer, stackVar->name.buffer);
+				}
 			}
 		}
 
