@@ -379,7 +379,7 @@ enum JdcStatus setFunctionStackVarTypes(struct DecompilationParameters* params, 
 					continue;
 				}
 
-				if (operand->memoryAddress.ptrSize < getPrimitiveTypeSize(stackVar->dataType.primitiveType)) // the smallest ptr size is used incase this is an array
+				if (operand->memoryAddress.ptrSize > getPrimitiveTypeSize(stackVar->dataType.primitiveType))
 				{
 					struct DataType dataType = { 0 };
 					if (ERROR_JDC == getOperandDataType(instruction->opcode, operand, &dataType))
