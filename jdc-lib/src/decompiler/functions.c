@@ -1048,7 +1048,6 @@ static enum JdcStatus setRegVarDataType(struct DecompilationParameters* params, 
 			if (operand->type == REGISTER_OPERAND)
 			{
 				reg = operand->reg;
-
 			}
 			else if (operand->type == MEMORY_OPERAND)
 			{
@@ -1063,13 +1062,7 @@ static enum JdcStatus setRegVarDataType(struct DecompilationParameters* params, 
 			{
 				if (operand->type == MEMORY_OPERAND && operand->memoryAddress.constDisplacement == 0 && operand->memoryAddress.regDisplacement == NO_REG)
 				{
-					if (ERROR_JDC == getMemoryAddressDataType(instruction->opcode, &operand->memoryAddress, &regVar->dataType))
-					{
-						return ERROR_JDC;
-					}
-
 					regVar->dataType.pointerLevel = 1;
-					return SUCCESS_JDC;
 				}
 
 				struct DataType dataType = { 0 };
@@ -1078,9 +1071,17 @@ static enum JdcStatus setRegVarDataType(struct DecompilationParameters* params, 
 					return ERROR_JDC;
 				}
 
-				if (getDataTypeSize(dataType, params->isa) > getDataTypeSize(regVar->dataType, params->isa) || !foundFirstInstance) // the type size is set to the largest version of the register used
+				if (getPrimitiveTypeSize(dataType.primitiveType) > getPrimitiveTypeSize(regVar->dataType.primitiveType) || !foundFirstInstance) // the type size is set to the largest version of the register used
 				{
-					regVar->dataType.primitiveType = getIntType(getPrimitiveTypeSize(dataType.primitiveType), !isPrimitiveUnsigned(regVar->dataType.primitiveType));
+					if (isPrimitiveInteger(dataType.primitiveType))
+					{
+						regVar->dataType.primitiveType = getIntType(getPrimitiveTypeSize(dataType.primitiveType), !isPrimitiveUnsigned(regVar->dataType.primitiveType));
+					}
+					else
+					{
+						regVar->dataType.primitiveType = dataType.primitiveType;
+					}
+
 					regVar->reg = reg;
 					foundFirstInstance = true;
 				}
