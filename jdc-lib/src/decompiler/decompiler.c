@@ -204,7 +204,7 @@ static enum JdcStatus getAllReturnedVars(struct DecompilationParameters* params)
 		{
 			enum Register returnReg = callee ? callee->returnReg : AX_X86_REG;
 			if (isRegisterAccessedBeforeInit(params, i + 1, params->currentFunc->lastInstructionIndex, returnReg, 0, 0) ||
-				(checkForReturnStatement(params, i) && params->currentFunc->returnReg == returnReg)) // this is if it is an unknown call that also returns
+				(checkForReturnStatement(params, i) && compareRegisters(params->currentFunc->returnReg, returnReg))) // this is if it is an unknown call that also returns
 			{
 				uint64_t calleeAddress = resolveJmpChain(params, i);
 				struct DisassembledInstruction* callInstruction = &(params->instructions[i]);
