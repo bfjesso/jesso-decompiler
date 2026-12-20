@@ -219,11 +219,6 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 	}
 	else
 	{
-		if (addedDisplacement)
-		{
-			wrapJdcStrInParentheses(&memAddrStr);
-		}
-
 		strcatJdc(result, memAddrStr.buffer);
 	}
 
@@ -605,11 +600,6 @@ enum JdcStatus decompileRegister(struct DecompilationParameters* params, int32_t
 	}
 
 	free(expressions);
-
-	if (expressionIndex > 1)
-	{
-		wrapJdcStrInParentheses(result);
-	}
 
 	return SUCCESS_JDC;
 }
