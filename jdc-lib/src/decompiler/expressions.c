@@ -8,6 +8,7 @@
 #include "operations.h"
 #include "dataTypes.h"
 #include "intrinsics.h"
+#include "stringRefs.h"
 
 enum JdcStatus decompileOperand(struct DecompilationParameters* params, int32_t instructionIndex, uint8_t operandNum, bool defaultToReg, bool isOperandAssignedTo, struct JdcStr* result)
 {
@@ -49,9 +50,10 @@ enum JdcStatus decompileOperand(struct DecompilationParameters* params, int32_t 
 			return strcpyJdc(result, params->functions[calleeIndex].name.buffer);
 		}
 
-		if (getStringFromDataSection(params, operand->immediate.value, result))
+		struct StringRef* stringRef = 0;
+		if (checkForStringRef(params, operand->immediate.value, &stringRef))
 		{
-			return SUCCESS_JDC;
+			return strcpyJdc(result, stringRef->bufferName.buffer);
 		}
 
 		return sprintfJdc(result, false, "0x%llX", operand->immediate.value);
@@ -167,6 +169,7 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 
 		int32_t calleeIndex = findFunctionByAddress(params, totalDisplacement);
 		int32_t importIndex = getImportIndexByAddress(params, totalDisplacement);
+		struct StringRef* stringRef = 0;
 		if (calleeIndex != -1)
 		{
 			strcpyJdc(&memAddrStr, params->functions[calleeIndex].name.buffer);
@@ -177,15 +180,15 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 			freeJdcStr(&memAddrStr);
 			return SUCCESS_JDC;
 		}
-		else if (isOpcodeLEA(instruction->opcode) && SUCCESS_JDC == getStringFromDataSection(params, totalDisplacement, &memAddrStr))
+		else if (isOpcodeLEA(instruction->opcode) && checkForStringRef(params, totalDisplacement, &stringRef))
 		{
-			strcatJdc(result, memAddrStr.buffer);
+			strcpyJdc(result, stringRef->bufferName.buffer);
 			freeJdcStr(&memAddrStr);
 			return SUCCESS_JDC;
 		}
 		else if (!isOpcodeLEA(instruction->opcode) && SUCCESS_JDC == getValueFromDataSection(params, memAddrType, totalDisplacement, &memAddrStr))
 		{
-			strcatJdc(result, memAddrStr.buffer);
+			strcpyJdc(result, memAddrStr.buffer);
 			freeJdcStr(&memAddrStr);
 			return SUCCESS_JDC;
 		}
@@ -1067,82 +1070,5 @@ static enum JdcStatus getValueFromDataSection(struct DecompilationParameters* pa
 		return sprintfJdc(result, false, "%0.16g", *(double*)(params->fileBytes + fileOffset));
 	}
 
-	return ERROR_JDC;
-}
-
-static enum JdcStatus getStringFromDataSection(struct DecompilationParameters* params, uint64_t address, struct JdcStr* result)
-{
-	if (address < params->imageBase)
-	{
-		return ERROR_JDC;
-	}
-
-	struct FileSection* section = 0;
-	uint64_t fileOffset = rvaToFileOffset(params->sections, params->numOfSections, params->addressability, address - params->imageBase, &section);
-
-	if (fileOffset == 0 || fileOffset >= params->numOfFileBytes || !section || section->type != INIT_DATA_FST || !section->isReadOnly)
-	{
-		return ERROR_JDC;
-	}
-
-	bool isString = true;
-
-	struct JdcStr tmp = initializeJdcStr();
-	int32_t len = 0;
-	char byte = 0;
-	while (1)
-	{
-		byte = *(char*)(params->fileBytes + len + fileOffset);
-
-		if (byte == 0)
-		{
-			break;
-		}
-		else if (len > 1000 || (byte < ' ' && (byte < '\a' || byte > '\r')) || byte > '~') // checking if len isn't too long, and the byte is either an escape char or a character
-		{
-			isString = false;
-			break;
-		}
-
-		char c[2] = { byte, 0 }; // so the byte is null terminated
-		switch (byte)
-		{
-		case '\a':
-			strcatJdc(&tmp, "\\n");
-			break;
-		case '\b':
-			strcatJdc(&tmp, "\\b");
-			break;
-		case '\f':
-			strcatJdc(&tmp, "\\f");
-			break;
-		case '\n':
-			strcatJdc(&tmp, "\\n");
-			break;
-		case '\r':
-			strcatJdc(&tmp, "\\r");
-			break;
-		case '\t':
-			strcatJdc(&tmp, "\\t");
-			break;
-		case '\v':
-			strcatJdc(&tmp, "\\");
-			break;
-		default:
-			strcatJdc(&tmp, c);
-			break;
-		}
-
-		len++;
-	}
-
-	if (isString && len > 0)
-	{
-
-		sprintfJdc(result, false, "\"%s\"", tmp.buffer);
-		return freeJdcStr(&tmp);
-	}
-
-	freeJdcStr(&tmp);
 	return ERROR_JDC;
 }

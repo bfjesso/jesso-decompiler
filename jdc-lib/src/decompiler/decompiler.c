@@ -9,10 +9,12 @@
 #include "conditions.h"
 #include "dataTypes.h"
 #include "localRegVars.h"
+#include "stringRefs.h"
 
 enum JdcStatus decompileFunction(struct DecompilationParameters* params, struct JdcStr* result, struct JdcStr* statusMessage, int32_t* errorInstructionIndex)
 {
 	params->currentFunc->numOfLines = 0;
+	params->numOfIndents = 0;
 
 	if (!params->currentFunc->hasDoneInitialAnalysis)
 	{
@@ -28,6 +30,12 @@ enum JdcStatus decompileFunction(struct DecompilationParameters* params, struct 
 			return ERROR_JDC;
 		}
 
+		if (ERROR_JDC == getAllStringRefs(params))
+		{
+			strcpyJdc(statusMessage, "Error getting all string refs.");
+			return ERROR_JDC;
+		}
+
 		params->currentFunc->associatedInstructionsBufferLen = params->currentFunc->lastInstructionIndex - params->currentFunc->firstInstructionIndex;
 		params->currentFunc->associatedInstructions = (struct AssociatedInstructions*)calloc(params->currentFunc->associatedInstructionsBufferLen, sizeof(struct AssociatedInstructions));
 		if (!params->currentFunc->associatedInstructions)
@@ -38,21 +46,31 @@ enum JdcStatus decompileFunction(struct DecompilationParameters* params, struct 
 		params->currentFunc->hasDoneInitialAnalysis = 1;
 	}
 
-	if (ERROR_JDC == generateFunctionHeader(params->currentFunc, params->useStdInt, result))
+	for (int32_t i = 0; i < params->currentFunc->numOfStringRefs; i++)
+	{
+		struct StringRef* stringRef = &params->currentFunc->stringRefs[i];
+		addDecompiledLine(params, result, -1, "const char %s[%d] = \"%s\"; // string at 0x%llX", stringRef->bufferName.buffer, stringRef->strLen + 1, stringRef->str.buffer, stringRef->stringAddress);
+
+		if (i == params->currentFunc->numOfStringRefs - 1)
+		{
+			addDecompiledLine(params, result, -1, "");
+		}
+	}
+
+	struct JdcStr functionHeader = initializeJdcStr();
+	if (ERROR_JDC == generateFunctionHeader(params->currentFunc, params->useStdInt, &functionHeader))
 	{
 		strcpyJdc(statusMessage, "Error generating function header.");
 		if (errorInstructionIndex) { *errorInstructionIndex = params->currentFunc->firstInstructionIndex; }
 		return ERROR_JDC;
 	}
 
-	addAssociatedInstruction(params->currentFunc, params->currentFunc->firstInstructionIndex);
-	params->currentFunc->numOfLines++;
+	addDecompiledLine(params, result, params->currentFunc->firstInstructionIndex, functionHeader.buffer);
+	freeJdcStr(&functionHeader);
 
-	strcatJdc(result, "\n{\n");
+	addDecompiledLine(params, result, params->currentFunc->firstInstructionIndex, "{");
+
 	params->numOfIndents = 1;
-
-	addAssociatedInstruction(params->currentFunc, params->currentFunc->firstInstructionIndex);
-	params->currentFunc->numOfLines++;
 
 	if (ERROR_JDC == declareAllLocalVariables(params, result))
 	{

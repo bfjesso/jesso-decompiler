@@ -20,5 +20,3 @@ static enum JdcStatus decompileRegVar(struct DecompilationParameters* params, in
 enum JdcStatus decompileComparison(struct DecompilationParameters* params, int32_t jccIndex, bool invertOperator, struct JdcStr* result);
 
 static enum JdcStatus getValueFromDataSection(struct DecompilationParameters* params, struct DataType dataType, uint64_t address, struct JdcStr* result);
-
-static enum JdcStatus getStringFromDataSection(struct DecompilationParameters* params, uint64_t address, struct JdcStr* result);

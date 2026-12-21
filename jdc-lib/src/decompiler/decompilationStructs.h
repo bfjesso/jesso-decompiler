@@ -126,6 +126,14 @@ struct Condition
 	int32_t indentLevel; // used to check if the condition was entered at all, and to make sure the conditions are ended in the right order in the case where multiple end at the same address. the order only matters for conditions like do while, where the do and } while(); need to match
 };
 
+struct StringRef
+{
+	uint64_t stringAddress;
+	struct JdcStr str;
+	int32_t strLen; // this cannot just be accessed from strlen(str.buffer) because of the escape characters
+	struct JdcStr bufferName;
+};
+
 struct AssociatedInstructions
 {
 	int32_t* indexes;
@@ -154,9 +162,11 @@ struct Function
 	int32_t lastInstructionIndex;
 
 	struct Condition* conditions;
-	int32_t numOfConditions;
-
+	struct StringRef* stringRefs;
 	struct AssociatedInstructions* associatedInstructions; // these are a list of instructions indexes that correspond to each line of the decompilation
+
+	int32_t numOfConditions;
+	int32_t numOfStringRefs;
 	int32_t numOfLines;
 	int32_t associatedInstructionsBufferLen;
 };

@@ -278,6 +278,12 @@ void DecompilationTextCtrl::ApplyDecompilationHighlighting()
 		ColorAllStrs(text, mainGui->decompParams.currentFunc->returnedVars[i].name.buffer, LOCAL_VAR_DECOMP_COLOR, true);
 	}
 
+	// string refs
+	for (int32_t i = 0; i < mainGui->decompParams.currentFunc->numOfStringRefs; i++)
+	{
+		ColorAllStrs(text, mainGui->decompParams.currentFunc->stringRefs[i].bufferName.buffer, LOCAL_VAR_DECOMP_COLOR, true);
+	}
+
 	// imports
 	for (int32_t i = 0; i < mainGui->decompParams.numOfImports; i++)
 	{
@@ -319,6 +325,7 @@ void DecompilationTextCtrl::ApplyDecompilationHighlighting()
 		ColorAllStrs(text, primitiveTypeToStr((enum PrimitiveType)i, false), PRIMITIVE_DECOMP_COLOR, false);
 	}
 	ColorAllStrs(text, "sizeof", PRIMITIVE_DECOMP_COLOR, false);
+	ColorAllStrs(text, "const", PRIMITIVE_DECOMP_COLOR, false);
 
 	// keywords
 	for (int32_t i = 0; i < NUM_OF_KEYWORDS; i++)
