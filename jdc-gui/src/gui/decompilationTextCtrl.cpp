@@ -381,30 +381,6 @@ void DecompilationTextCtrl::ApplyDecompilationHighlighting()
 	// this is for when :: is part of a function name
 	ColorAllStrs(text, ":", OPERATOR_DECOMP_COLOR, true);
 
-	// comments
-	start = 0;
-	while (start < text.length())
-	{
-		int32_t pos = text.find("//", start);
-		int32_t end = text.find("\n", pos + 1);
-		if (pos != wxNOT_FOUND)
-		{
-			if (end == wxNOT_FOUND)
-			{
-				end = text.length() - 1;
-			}
-
-			StartStyling(pos);
-			SetStyling(end - pos + 1, COMMENT_DECOMP_COLOR);
-
-			start = end + 1;
-		}
-		else
-		{
-			break;
-		}
-	}
-
 	// hex numbers (these need to be forced due to conflicts with some reg names)
 	start = 0;
 	while (start < text.length())
@@ -446,6 +422,30 @@ void DecompilationTextCtrl::ApplyDecompilationHighlighting()
 	for (int32_t i = 0; i < 10; i++)
 	{
 		ColorAllStrs(text, numberChars[i], NUMBER_DECOMP_COLOR, false);
+	}
+
+	// comments
+	start = 0;
+	while (start < text.length())
+	{
+		int32_t pos = text.find("//", start);
+		int32_t end = text.find("\n", pos + 1);
+		if (pos != wxNOT_FOUND)
+		{
+			if (end == wxNOT_FOUND)
+			{
+				end = text.length() - 1;
+			}
+
+			StartStyling(pos);
+			SetStyling(end - pos + 1, COMMENT_DECOMP_COLOR);
+
+			start = end + 1;
+		}
+		else
+		{
+			break;
+		}
 	}
 }
 
