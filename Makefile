@@ -38,6 +38,7 @@ jdc-lib:
 	gcc -c -w -fPIC ./jdc-lib/src/save-handler/*.c $(JDC_INCLUDES)
 	gcc -c -w -fPIC ./jdc-lib/src/file-handler/*.c $(JDC_INCLUDES)
 	gcc -c -w -fPIC ./jdc-lib/src/jdc-str/*.c $(JDC_INCLUDES)
+	mkdir -p ./jdc-lib/bin/linux/x64
 	ar rcs ./jdc-lib/bin/linux/x64/jdc.a *.o
 	rm *.o
 
@@ -51,24 +52,28 @@ debug-jdc-lib:
 	gcc -g -O0 -c -w -fPIC ./jdc-lib/src/save-handler/*.c $(JDC_INCLUDES)
 	gcc -g -O0 -c -w -fPIC ./jdc-lib/src/file-handler/*.c $(JDC_INCLUDES)
 	gcc -g -O0 -c -w -fPIC ./jdc-lib/src/jdc-str/*.c $(JDC_INCLUDES)
+	mkdir -p ./jdc-lib/bin/linux/x64
 	ar rcs ./jdc-lib/bin/linux/x64/debug-jdc.a *.o
 	rm *.o
 
 .PHONY: jdc-gui
 jdc-gui: # this also builds a static library so that jdc-python does not need to rebuild the gui
 	g++ -c -w -fPIC ./jdc-gui/src/gui/*.cpp $(JDC_INCLUDES) $(WXWIDGETS_CXXFLAGS) $(PYTHON_CFLAGS)
+	mkdir -p ./jdc-gui/bin/linux/x64
 	g++ -o ./jdc-gui/bin/linux/x64/jdc *.o $(JDC_LIB) $(WXWIDGETS_LIBS) $(PYTHON_EMBED_LIBS)
 	ar rcs ./jdc-gui/bin/linux/x64/jdc-gui.a *.o
 	rm *.o
 
 debug-jdc-gui:
 	g++ -g -O0 -c -w ./jdc-gui/src/gui/*.cpp $(JDC_INCLUDES) $(WXWIDGETS_CXXFLAGS) $(PYTHON_CFLAGS)
+	mkdir -p ./jdc-gui/bin/linux/x64
 	g++ -o ./jdc-gui/bin/linux/x64/debug-jdc *.o $(DEBUG_JDC_LIB) $(WXWIDGETS_LIBS) $(PYTHON_EMBED_LIBS)
 	rm *.o
 
 .PHONY: jdc-python
 jdc-python:
 	g++ -c -w -fPIC ./jdc-python/src/python/*.cpp $(JDC_INCLUDES) $(PYBIND11_CFLAGS) $(WXWIDGETS_CXXFLAGS)
+	mkdir -p ./jdc-python/bin/linux/x64
 	g++ -shared -o ./jdc-python/bin/linux/x64/jdc.so *.o $(JDC_GUI_LIB) $(JDC_LIB) $(PYTHON_LIBS) $(WXWIDGETS_LIBS) $(PYTHON_EMBED_LIBS)
 	rm *.o
 
