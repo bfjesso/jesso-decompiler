@@ -153,14 +153,20 @@ void DisassemblyTextCtrl::DisassemblyRightClickOptions(wxContextMenuEvent& e)
 		ShowGoToAddressDialog();
 		}, ID_GO_TO_ADDRESS);
 
-	uint64_t fileOffset = instructions[GetCurrentLine()].address;
+	int32_t instructionIndex = GetCurrentLine();
+	if (instructionIndex < 0 || instructionIndex >= numOfInstructions)
+	{
+		return;
+	}
+
+	uint64_t fileOffset = instructions[instructionIndex].address;
 	if (bytes == mainGui->decompParams.fileBytes)
 	{
 		fileOffset = rvaToFileOffset(mainGui->decompParams.sections, mainGui->decompParams.numOfSections, mainGui->addressability, fileOffset - mainGui->decompParams.imageBase, 0);
 	}
 
 	menu.Append(ID_VIEW_INFO, "View info");
-	menu.Bind(wxEVT_MENU, [this, fileOffset](wxCommandEvent&) { mainGui->AddInstructionInfoWindow(&instructions[GetCurrentLine()], isa, bytes, fileOffset); }, ID_VIEW_INFO);
+	menu.Bind(wxEVT_MENU, [this, fileOffset, instructionIndex](wxCommandEvent&) { mainGui->AddInstructionInfoWindow(&instructions[instructionIndex], isa, bytes, fileOffset); }, ID_VIEW_INFO);
 
 	if (mainGui->decompParams.instructions != instructions)
 	{
