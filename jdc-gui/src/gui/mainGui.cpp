@@ -114,13 +114,19 @@ MainGui::MainGui() : wxFrame(nullptr, wxID_ANY, "Jesso Decompiler x64")
 			logTextCtrl->Log("finished updating disassembly gui");
 		}
 
-
 		if (functions.size() == 0)
 		{
 			int32_t answer = wxMessageBox("Do you want to analyze the file?", "Analyze file", wxYES_NO, this);
 			if (answer == wxYES)
 			{
 				AnalyzeFile();
+			}
+		}
+		else // this is if a jdc save file was loaded
+		{
+			for (int32_t i = 0; i < functionsTextCtrls.size(); i++)
+			{
+				functionsTextCtrls[i]->ShowAllFunctions(-1);
 			}
 		}
 		});
@@ -681,11 +687,6 @@ void MainGui::OpenFileFromPath(wxString filePath)
 		if (isJdcSave)
 		{
 			DisassembleFile();
-
-			for (int32_t i = 0; i < functionsTextCtrls.size(); i++)
-			{
-				functionsTextCtrls[i]->ShowAllFunctions(-1);
-			}
 		}
 		else
 		{
