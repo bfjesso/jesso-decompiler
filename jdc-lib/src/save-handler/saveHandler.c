@@ -177,6 +177,19 @@ static enum JdcStatus writeFunction(FILE* file, const struct Function* func)
 		}
 	}
 
+	if (fwrite(&func->numOfStringRefs, sizeof(func->numOfStringRefs), 1, file) != 1)
+	{
+		return ERROR_JDC;
+	}
+
+	for (int32_t i = 0; i < func->numOfStringRefs; i++)
+	{
+		if (writeStringRef(file, &func->stringRefs[i]) == ERROR_JDC)
+		{
+			return ERROR_JDC;
+		}
+	}
+
 	if (fwrite(&func->associatedInstructionsBufferLen, sizeof(func->associatedInstructionsBufferLen), 1, file) != 1)
 	{
 		return ERROR_JDC;
@@ -372,6 +385,41 @@ static enum JdcStatus writeCondition(FILE* file, const struct Condition* cond)
 	}
 
 	if (fwrite(&cond->indentLevel, sizeof(cond->indentLevel), 1, file) != 1)
+	{
+		return ERROR_JDC;
+	}
+
+	return SUCCESS_JDC;
+}
+
+static enum JdcStatus writeStringRef(FILE* file, const struct StringRef* stringRef)
+{
+	if (fwrite(&stringRef->stringAddress, sizeof(stringRef->stringAddress), 1, file) != 1)
+	{
+		return ERROR_JDC;
+	}
+
+	if (fwrite(&stringRef->str.bufferSize, sizeof(stringRef->str.bufferSize), 1, file) != 1)
+	{
+		return ERROR_JDC;
+	}
+
+	if (fwrite(stringRef->str.buffer, 1, stringRef->str.bufferSize, file) != stringRef->str.bufferSize)
+	{
+		return ERROR_JDC;
+	}
+
+	if (fwrite(&stringRef->strLen, sizeof(stringRef->strLen), 1, file) != 1)
+	{
+		return ERROR_JDC;
+	}
+
+	if (fwrite(&stringRef->bufferName.bufferSize, sizeof(stringRef->bufferName.bufferSize), 1, file) != 1)
+	{
+		return ERROR_JDC;
+	}
+
+	if (fwrite(stringRef->bufferName.buffer, 1, stringRef->bufferName.bufferSize, file) != stringRef->bufferName.bufferSize)
 	{
 		return ERROR_JDC;
 	}

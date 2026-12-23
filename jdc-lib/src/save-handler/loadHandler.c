@@ -242,6 +242,29 @@ enum JdcStatus getAllFunctionsFromJdcSaveFile(const wchar_t* savePath, struct Fu
 			readAndUpdateOffset(file, &cond->indentLevel, sizeof(cond->indentLevel), &currentFileOffset);
 		}
 
+		readAndUpdateOffset(file, &func->numOfStringRefs, sizeof(func->numOfStringRefs), &currentFileOffset);
+		func->stringRefs = (struct StringRef*)calloc(func->numOfStringRefs, sizeof(struct StringRef));
+		for (int32_t j = 0; j < func->numOfStringRefs; j++)
+		{
+			struct StringRef* stringRef = &func->stringRefs[j];
+
+			readAndUpdateOffset(file, &stringRef->stringAddress, sizeof(stringRef->stringAddress), &currentFileOffset);
+
+			size_t strBufferSize = 0;
+			readAndUpdateOffset(file, &strBufferSize, sizeof(strBufferSize), &currentFileOffset);
+
+			stringRef->str = initializeJdcStrWithSize(strBufferSize);
+			readAndUpdateOffset(file, stringRef->str.buffer, strBufferSize, &currentFileOffset);
+
+			readAndUpdateOffset(file, &stringRef->strLen, sizeof(stringRef->strLen), &currentFileOffset);
+
+			size_t bufferNameBufferSize = 0;
+			readAndUpdateOffset(file, &bufferNameBufferSize, sizeof(bufferNameBufferSize), &currentFileOffset);
+
+			stringRef->bufferName = initializeJdcStrWithSize(bufferNameBufferSize);
+			readAndUpdateOffset(file, stringRef->bufferName.buffer, bufferNameBufferSize, &currentFileOffset);
+		}
+
 		readAndUpdateOffset(file, &func->associatedInstructionsBufferLen, sizeof(func->associatedInstructionsBufferLen), &currentFileOffset);
 		func->associatedInstructions = (struct AssociatedInstructions*)calloc(func->associatedInstructionsBufferLen, sizeof(struct AssociatedInstructions));
 		for (int32_t j = 0; j < func->associatedInstructionsBufferLen; j++)
