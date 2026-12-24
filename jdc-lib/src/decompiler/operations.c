@@ -321,17 +321,48 @@ static enum JdcStatus decompileLD(struct DecompilationParameters* params, int32_
 			freeJdcStr(&decompiledSecondOperand);
 			return ERROR_JDC;
 		}
+
+		struct JdcStr decompiledFirstOperand = initializeJdcStr();
+		if (ERROR_JDC == decompileOperand(params, instructionIndex, 0, true, true, &decompiledFirstOperand))
+		{
+			freeJdcStr(&decompiledFirstOperand);
+			freeJdcStr(&decompiledSecondOperand);
+			return ERROR_JDC;
+		}
+
+		if (params->instructions[instructionIndex].opcode == LDI_LC3)
+		{
+			addDecompiledLine(params, result, instructionIndex, "%s = *(%s*)(%s);", decompiledFirstOperand.buffer, primitiveTypeToStr(INT16_TYPE, params->useStdInt), decompiledSecondOperand.buffer);
+		}
+		else
+		{
+			addDecompiledLine(params, result, instructionIndex, "%s = %s;", decompiledFirstOperand.buffer, decompiledSecondOperand.buffer);
+		}
+
+		freeJdcStr(&decompiledFirstOperand);
 	}
-	else if (!getAssignment && isRegNZP(targetReg))
+	else
 	{
-		enum JdcStatus status = decompileNZP(params, instructionIndex, targetReg, false, notStatusFlag, decompiledSecondOperand.buffer, result);
-		freeJdcStr(&decompiledSecondOperand);
-		return status;
+		if (isRegNZP(targetReg))
+		{
+			enum JdcStatus status = decompileNZP(params, instructionIndex, targetReg, false, notStatusFlag, decompiledSecondOperand.buffer, result);
+			freeJdcStr(&decompiledSecondOperand);
+			return status;
+		}
+
+		if (params->instructions[instructionIndex].opcode == LDI_LC3)
+		{
+			sprintfJdc(result, false, "*(%s*)(%s)", primitiveTypeToStr(INT16_TYPE, params->useStdInt), decompiledSecondOperand.buffer);
+		}
+		else
+		{
+			sprintfJdc(result, false, "%s", decompiledSecondOperand.buffer);
+		}
 	}
 
 	freeJdcStr(&decompiledSecondOperand);
 
-	return decompileBinaryOperation(params, instructionIndex, getAssignment, "", " = ", result);
+	return SUCCESS_JDC;
 }
 
 static enum JdcStatus decompileST(struct DecompilationParameters* params, int32_t instructionIndex, bool getAssignment, struct JdcStr* result)
@@ -356,7 +387,14 @@ static enum JdcStatus decompileST(struct DecompilationParameters* params, int32_
 		return ERROR_JDC;
 	}
 
-	addDecompiledLine(params, result, instructionIndex, "%s = %s;", decompiledSecondOperand.buffer, decompiledFirstOperand.buffer);
+	if (params->instructions[instructionIndex].opcode == STI_LC3)
+	{
+		addDecompiledLine(params, result, instructionIndex, "*(%s*)(%s) = %s;", primitiveTypeToStr(INT16_TYPE, params->useStdInt), decompiledSecondOperand.buffer, decompiledFirstOperand.buffer);
+	}
+	else
+	{
+		addDecompiledLine(params, result, instructionIndex, "%s = %s;", decompiledSecondOperand.buffer, decompiledFirstOperand.buffer);
+	}
 
 	freeJdcStr(&decompiledFirstOperand);
 	freeJdcStr(&decompiledSecondOperand);
