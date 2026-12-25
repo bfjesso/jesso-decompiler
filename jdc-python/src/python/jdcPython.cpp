@@ -148,8 +148,8 @@ PYBIND11_MODULE(jdc, m)
 		.def_readwrite("name", &ReturnedVariable::name);
 
 	pybind11::class_<RegVarScope>(m, "RegVarScope")
-		.def_readwrite("startIndex", &RegVarScope::startIndex)
-		.def_readwrite("endIndex", &RegVarScope::endIndex);
+		.def_readwrite("instructionIndex", &RegVarScope::instructionIndex)
+		.def_readwrite("type", &RegVarScope::type);
 
 	pybind11::class_<RegisterVariable>(m, "RegisterVariable")
 		.def_readwrite("dataType", &RegisterVariable::dataType)
