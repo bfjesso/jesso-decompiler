@@ -41,6 +41,24 @@ enum JdcStatus getAllConditions(struct DecompilationParameters* params)
 				params->currentFunc->numOfConditions++;
 				continue;
 			}
+			else if (i == dstIndex) // inf loop
+			{
+				if (ERROR_JDC == handleConditionsResize(params))
+				{
+					return ERROR_JDC;
+				}
+
+				struct Condition* currentCondition = &params->currentFunc->conditions[params->currentFunc->numOfConditions];
+				currentCondition->jccIndex = i;
+				currentCondition->dstIndex = dstIndex;
+				currentCondition->firstBodyIndex = -1;
+				currentCondition->lastBodyIndex = -1;
+				currentCondition->connectedUpperConditionIndex = -1;
+				currentCondition->connectedLowerConditionIndex = -1;
+				currentCondition->conditionType = isOpcodeJcc(instruction->opcode) ? CONDITIONAL_GOTO_CT : UNCONDITIONAL_GOTO_CT;
+				params->currentFunc->numOfConditions++;
+				continue;
+			}
 
 			if (isOpcodeJmp(instruction->opcode))
 			{
