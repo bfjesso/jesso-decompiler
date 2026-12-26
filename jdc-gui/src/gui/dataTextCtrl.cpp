@@ -322,6 +322,33 @@ void DataTextCtrl::UpdateTextCtrl()
 				{
 					sprintf(lineBuffer + strlen(lineBuffer), "'%c'", c);
 				}
+				else if (c >= '\a' && c <= '\r')
+				{
+					switch (c)
+					{
+					case '\a':
+						strcat(lineBuffer + strlen(lineBuffer), "'\\n'");
+						break;
+					case '\b':
+						strcat(lineBuffer + strlen(lineBuffer), "'\\b'");
+						break;
+					case '\f':
+						strcat(lineBuffer + strlen(lineBuffer), "'\\f'");
+						break;
+					case '\n':
+						strcat(lineBuffer + strlen(lineBuffer), "'\\n'");
+						break;
+					case '\r':
+						strcat(lineBuffer + strlen(lineBuffer), "'\\r'");
+						break;
+					case '\t':
+						strcat(lineBuffer + strlen(lineBuffer), "'\\t'");
+						break;
+					case '\v':
+						strcat(lineBuffer + strlen(lineBuffer), "'\\'");
+						break;
+					}
+				}
 				else
 				{
 					sprintf(lineBuffer + strlen(lineBuffer), "0x%02X", mainGui->decompParams.fileBytes[i + j]);
