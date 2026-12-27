@@ -6,36 +6,28 @@ enum JdcStatus getAllStringRefs(struct DecompilationParameters* params)
 	for (int32_t i = params->currentFunc->firstInstructionIndex; i <= params->currentFunc->lastInstructionIndex; i++)
 	{
 		struct DisassembledInstruction* instruction = &params->instructions[i];
-
-		uint64_t strAddress = 0;
-
-		for (int32_t j = 0; j < instruction->numOfOperands; j++)
+		if (isOpcodeLEA(instruction->opcode))
 		{
-			struct Operand* operand = &instruction->operands[j];
-			if (operand->type == IMMEDIATE_OPERAND)
+			struct Operand* memoryAddress = &instruction->operands[1];
+			if (memoryAddress->type != MEMORY_OPERAND)
 			{
-				if (ERROR_JDC == handleNewStringRef(params, operand->immediate.value))
-				{
-					return ERROR_JDC;
-				}
+				return ERROR_JDC;
 			}
-			else if (operand->type == MEMORY_OPERAND && isOpcodeLEA(instruction->opcode))
+
+			uint64_t totalDisplacement = memoryAddress->memoryAddress.constDisplacement;
+
+			if (isRegisterInstructionPointer(memoryAddress->memoryAddress.reg))
 			{
-				uint64_t totalDisplacement = operand->memoryAddress.constDisplacement;
+				totalDisplacement += instruction->address + (instruction->numOfBytes / params->addressability);
+			}
+			else if (memoryAddress->memoryAddress.reg != NO_REG || memoryAddress->memoryAddress.regDisplacement != NO_REG)
+			{
+				continue;
+			}
 
-				if (isRegisterInstructionPointer(operand->memoryAddress.reg))
-				{
-					totalDisplacement += instruction->address + (instruction->numOfBytes / params->addressability);
-				}
-				else if (operand->memoryAddress.reg != NO_REG || operand->memoryAddress.regDisplacement != NO_REG)
-				{
-					continue;
-				}
-
-				if (ERROR_JDC == handleNewStringRef(params, totalDisplacement))
-				{
-					return ERROR_JDC;
-				}
+			if (ERROR_JDC == handleNewStringRef(params, totalDisplacement))
+			{
+				return ERROR_JDC;
 			}
 		}
 	}
