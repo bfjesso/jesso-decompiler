@@ -288,7 +288,7 @@ enum JdcStatus getAllConditions(struct DecompilationParameters* params)
 		for (int32_t i = 0; i < params->currentFunc->numOfConditions; i++)
 		{
 			struct Condition* cond = &params->currentFunc->conditions[i];
-			if (isConditionDirectJmp(cond))
+			if (isConditionDirectJmp(cond) || cond->conditionType == DO_WHILE_CT)
 			{
 				continue;
 			}
