@@ -1,6 +1,7 @@
 #pragma once
 #include "../jdcTypes.h"
 #include "../fileStructs.h"
+#include "../decompiler/decompilationStructs.h"
 
 // dbghelp.h needs windows.h
 #ifdef _WIN32

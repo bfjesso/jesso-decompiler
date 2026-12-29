@@ -25,17 +25,28 @@ bool checkForKnownFunctionCall(struct DecompilationParameters* params, int32_t i
 	}
 
 	int32_t calleeIndex = findFunctionByAddress(params, calleeAddress);
-	if (calleeIndex == -1)
+	if (calleeIndex != -1)
 	{
-		return false;
+		if (calleeRef)
+		{
+			*calleeRef = &(params->functions[calleeIndex]);
+		}
+
+		return true;
 	}
 
-	if (calleeRef)
+	int32_t importIndex = getImportIndexByAddress(params, calleeAddress);
+	if (importIndex != -1)
 	{
-		*calleeRef = &(params->functions[calleeIndex]);
+		if (calleeRef)
+		{
+			*calleeRef = &(params->imports[importIndex].function);
+		}
+
+		return true;
 	}
 
-	return true;
+	return false;
 }
 
 enum JdcStatus decompileKnownFunctionCall(struct DecompilationParameters* params, int32_t callInstructionIndex, struct Function* callee, struct JdcStr* result)
@@ -283,7 +294,7 @@ enum JdcStatus decompileUnknownFunctionCall(struct DecompilationParameters* para
 			if (decompileOperand(params, i, 0, false, false, &decompiledStackArgs[numOfStackArgs]))
 			{
 				struct DataType dataType = { 0 };
-				if (ERROR_JDC == getOperandDataType(instruction->opcode, &instruction->operands[0], &dataType))
+				if (ERROR_JDC == getOperandDataType(instruction, &instruction->operands[0], &dataType))
 				{
 					return ERROR_JDC;
 				}
@@ -296,84 +307,76 @@ enum JdcStatus decompileUnknownFunctionCall(struct DecompilationParameters* para
 		}
 	}
 
-	int32_t importIndex = getImportIndexByAddress(params, unknownFuncAddress);
-	if (importIndex != -1)
+	strcatJdc(&decompiledCall, "((");
+
+	if (returnedVar != 0)
 	{
-		sprintfJdc(&decompiledCall, true, "%s(", params->imports[importIndex].name.buffer);
+		struct JdcStr returnTypeStr = initializeJdcStr();
+		dataTypeToStr(returnedVar->dataType, params->useStdInt, &returnTypeStr);
+		strcatJdc(&decompiledCall, returnTypeStr.buffer);
+		freeJdcStr(&returnTypeStr);
 	}
-	else // func ptr
+	else
 	{
-		strcatJdc(&decompiledCall, "((");
+		strcatJdc(&decompiledCall, "void");
+	}
 
-		if (returnedVar != 0)
-		{
-			struct JdcStr returnTypeStr = initializeJdcStr();
-			dataTypeToStr(returnedVar->dataType, params->useStdInt, &returnTypeStr);
-			strcatJdc(&decompiledCall, returnTypeStr.buffer);
-			freeJdcStr(&returnTypeStr);
-		}
-		else
-		{
-			strcatJdc(&decompiledCall, "void");
-		}
+	strcatJdc(&decompiledCall, " (*)("); // calling convention should go here
 
-		strcatJdc(&decompiledCall, " (*)("); // calling convention should go here
-
-		for (int32_t i = 0; i < numOfPlatformRegArgs; i++)
+	for (int32_t i = 0; i < numOfPlatformRegArgs; i++)
+	{
+		if (regArgTypeStrs[i].buffer)
 		{
-			if (regArgTypeStrs[i].buffer)
-			{
-				sprintfJdc(&decompiledCall, true, "%s, ", regArgTypeStrs[i].buffer);
-			}
+			sprintfJdc(&decompiledCall, true, "%s, ", regArgTypeStrs[i].buffer);
 		}
+	}
 
-		for (int32_t i = 0; i < numOfStackArgs; i++)
-		{
-			sprintfJdc(&decompiledCall, true, "%s, ", stackArgTypeStrs[i].buffer);
-		}
+	for (int32_t i = 0; i < numOfStackArgs; i++)
+	{
+		sprintfJdc(&decompiledCall, true, "%s, ", stackArgTypeStrs[i].buffer);
+	}
 
-		if (decompiledCall.buffer[strlen(decompiledCall.buffer) - 1] != '(')
-		{
-			decompiledCall.buffer[strlen(decompiledCall.buffer) - 2] = ')'; // removing the last comma
-			decompiledCall.buffer[strlen(decompiledCall.buffer) - 1] = 0;
-		}
-		else
-		{
-			strcatJdc(&decompiledCall, ")");
-		}
-
+	if (decompiledCall.buffer[strlen(decompiledCall.buffer) - 1] != '(')
+	{
+		decompiledCall.buffer[strlen(decompiledCall.buffer) - 2] = ')'; // removing the last comma
+		decompiledCall.buffer[strlen(decompiledCall.buffer) - 1] = 0;
+	}
+	else
+	{
 		strcatJdc(&decompiledCall, ")");
-
-		struct JdcStr functionPointer = initializeJdcStr();
-		if (ERROR_JDC == decompileOperand(params, callInstructionIndex, 0, true, false, &functionPointer))
-		{
-			for (int32_t k = 0; k < maxStackArgs; k++)
-			{
-				freeJdcStr(&stackArgTypeStrs[k]);
-				freeJdcStr(&decompiledStackArgs[k]);
-			}
-			for (int32_t k = 0; k < numOfPlatformRegArgs; k++)
-			{
-				freeJdcStr(&regArgTypeStrs[k]);
-				freeJdcStr(&decompiledRegArgs[k]);
-			}
-
-			return ERROR_JDC;
-		}
-
-		if (callInstruction->opcode == CALL_NEAR_X86 && callInstruction->operands[0].type == IMMEDIATE_OPERAND)
-		{
-			sprintfJdc(&decompiledCall, true, "(0x%llX + %s)", callInstruction->address, functionPointer.buffer);
-		}
-		else
-		{
-			sprintfJdc(&decompiledCall, true, "(%s)", functionPointer.buffer);
-		}
-
-		freeJdcStr(&functionPointer);
-
-		strcatJdc(&decompiledCall, ")(");
 	}
+
+	strcatJdc(&decompiledCall, ")");
+
+	struct JdcStr functionPointer = initializeJdcStr();
+	if (ERROR_JDC == decompileOperand(params, callInstructionIndex, 0, true, false, &functionPointer))
+	{
+		for (int32_t k = 0; k < maxStackArgs; k++)
+		{
+			freeJdcStr(&stackArgTypeStrs[k]);
+			freeJdcStr(&decompiledStackArgs[k]);
+		}
+		for (int32_t k = 0; k < numOfPlatformRegArgs; k++)
+		{
+			freeJdcStr(&regArgTypeStrs[k]);
+			freeJdcStr(&decompiledRegArgs[k]);
+		}
+
+		return ERROR_JDC;
+	}
+
+	if (callInstruction->opcode == CALL_NEAR_X86 && callInstruction->operands[0].type == IMMEDIATE_OPERAND)
+	{
+		sprintfJdc(&decompiledCall, true, "(0x%llX + %s)", callInstruction->address, functionPointer.buffer);
+	}
+	else
+	{
+		sprintfJdc(&decompiledCall, true, "(%s)", functionPointer.buffer);
+	}
+
+	freeJdcStr(&functionPointer);
+
+	strcatJdc(&decompiledCall, ")(");
 
 	for (int32_t i = 0; i < numOfPlatformRegArgs; i++)
 	{

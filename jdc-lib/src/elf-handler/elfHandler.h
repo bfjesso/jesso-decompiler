@@ -1,5 +1,6 @@
 #include "../jdcTypes.h"
 #include "../fileStructs.h"
+#include "../decompiler/decompilationStructs.h"
 #include "elfStructs.h"
 
 enum JdcStatus isFileELF(const wchar_t* filePath, bool* isELFRef);

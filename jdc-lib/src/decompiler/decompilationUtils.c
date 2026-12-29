@@ -1083,7 +1083,7 @@ bool validateName(struct DecompilationParameters* params, const char* name)
 
 	for (int32_t i = 0; i < params->numOfImports; i++)
 	{
-		if (strcmp(params->imports[i].name.buffer, name) == 0)
+		if (strcmp(params->imports[i].function.name.buffer, name) == 0)
 		{
 			return false;
 		}

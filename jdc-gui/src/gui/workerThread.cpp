@@ -3,6 +3,7 @@
 #include "disassembler/disassembler.h"
 #include "decompiler/decompilationUtils.h"
 #include "decompiler/functions.h"
+#include "decompiler/importedFunctions.h"
 
 WorkerThread::WorkerThread(MainGui* gui, enum WorkerThreadType threadType, bool getFuncNameSymbols) : wxThread(wxTHREAD_JOINABLE)
 {
@@ -564,6 +565,26 @@ void WorkerThread::Analyze()
 		if (ERROR_JDC == setFunctionStackVarTypes(&mainGui->decompParams, &mainGui->functions[i]))
 		{
 			PostLog(wxString::Format("error setting stack var data types of %s (0x%llX)", mainGui->functions[i].name.buffer, mainGui->disassembledInstructions[mainGui->functions[i].firstInstructionIndex].address), LOG_PARAM_ERROR);
+			return;
+		}
+
+		PostLogProgress(mainGui->disassembledInstructions[mainGui->functions[i].firstInstructionIndex].address, true);
+	}
+
+	PostLog("setting called imported function arguments...", LOG_PARAM_ADD_NEW_LINE);
+	PostLog("\tCurrent function: ", LOG_PARAM_NONE);
+	PostLogProgress(mainGui->disassembledInstructions[mainGui->functions[0].firstInstructionIndex].address, false);
+
+	for (int32_t i = 0; i < numOfFunctions; i++)
+	{
+		if (stopRequested.load())
+		{
+			return;
+		}
+
+		if (ERROR_JDC == setArgsOfCalledImports(&mainGui->decompParams, &mainGui->functions[i]))
+		{
+			PostLog(wxString::Format("error setting arguments of imported function called in %s (0x%llX)", mainGui->functions[i].name.buffer, mainGui->disassembledInstructions[mainGui->functions[i].firstInstructionIndex].address), LOG_PARAM_ERROR);
 			return;
 		}
 

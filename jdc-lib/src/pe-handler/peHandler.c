@@ -437,10 +437,10 @@ enum JdcStatus getAllPEImports(const wchar_t* filePath, bool is64Bit, struct Imp
 							continue;
 						}
 
-						importsBuffer[importsIndex].name = initializeJdcStrWithSize(255);
-						if (!demangleCppSymbol(symbolName, importsBuffer[importsIndex].name.buffer, 255))
+						importsBuffer[importsIndex].function.name = initializeJdcStrWithSize(255);
+						if (!demangleCppSymbol(symbolName, importsBuffer[importsIndex].function.name.buffer, 255))
 						{
-							strcpyJdc(&importsBuffer[importsIndex].name, symbolName);
+							strcpyJdc(&importsBuffer[importsIndex].function.name, symbolName);
 						}
 
 						importsBuffer[importsIndex].address = imageNtHeaders.ImageBase + importDescriptor.FirstThunk + j;

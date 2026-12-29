@@ -225,7 +225,7 @@ enum JdcStatus getFunctionRegArgsAndStackVars(struct DecompilationParameters* pa
 				}
 
 				struct DataType dataType = { 0 };
-				if (ERROR_JDC == getMemoryAddressDataType(instruction->opcode, &currentOperand->memoryAddress, &dataType))
+				if (ERROR_JDC == getMemoryAddressDataType(instruction, &currentOperand->memoryAddress, &dataType))
 				{
 					return ERROR_JDC;
 				}
@@ -382,7 +382,7 @@ enum JdcStatus setFunctionStackVarTypes(struct DecompilationParameters* params, 
 				if (operand->memoryAddress.ptrSize > getPrimitiveTypeSize(stackVar->dataType.primitiveType))
 				{
 					struct DataType dataType = { 0 };
-					if (ERROR_JDC == getOperandDataType(instruction->opcode, operand, &dataType))
+					if (ERROR_JDC == getOperandDataType(instruction, operand, &dataType))
 					{
 						return ERROR_JDC;
 					}
@@ -880,7 +880,7 @@ struct ReturnedVariable* findReturnedVar(struct Function* function, uint64_t cal
 	return 0;
 }
 
-static enum JdcStatus addStackVar(struct Function* function, int64_t offsetFromInitSP, bool isArgument, struct DataType* dataTypeRef)
+enum JdcStatus addStackVar(struct Function* function, int64_t offsetFromInitSP, bool isArgument, struct DataType* dataTypeRef)
 {
 	if (getStackVarByOffset(function, offsetFromInitSP))
 	{

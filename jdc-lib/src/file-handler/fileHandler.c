@@ -400,6 +400,8 @@ enum JdcStatus getNumOfImports(const wchar_t* filePath, enum FileFormat fileForm
 
 enum JdcStatus getAllImports(const wchar_t* filePath, enum FileFormat fileFormat, bool is64Bit, struct ImportedFunction* importsBuffer, int32_t importsBufferLen, struct JdcStr* libraryNamesBuffer, int32_t libraryNamesBufferLen)
 {
+	memset(importsBuffer, 0, sizeof(struct ImportedFunction) * importsBufferLen);
+
 	if (fileFormat == PE_FF)
 	{
 		return getAllPEImports(filePath, is64Bit, importsBuffer, importsBufferLen, libraryNamesBuffer, libraryNamesBufferLen);

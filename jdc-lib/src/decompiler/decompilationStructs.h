@@ -171,6 +171,15 @@ struct Function
 	int32_t associatedInstructionsBufferLen;
 };
 
+struct ImportedFunction
+{
+	struct Function function;
+
+	int32_t libraryNameIndex;
+
+	uint64_t address; // this is the address of the import's entry in either the IAT for PE files or GOT/PLT for ELF files
+};
+
 struct DecompilationParameters
 {
 	struct Function* functions;

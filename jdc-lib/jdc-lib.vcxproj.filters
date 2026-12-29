@@ -99,6 +99,9 @@
     <ClCompile Include="src\decompiler\stringRefs.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\decompiler\importedFunctions.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\jdc-str\jdcStr.h">
@@ -219,6 +222,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\decompiler\stringRefs.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\decompiler\importedFunctions.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

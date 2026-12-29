@@ -553,10 +553,10 @@ enum JdcStatus getAllELFImports(const wchar_t* filePath, bool is64Bit, struct Im
 
 			if (strcmp(stringBytes + st_name, "") != 0)
 			{
-				importsBuffer[importsIndex].name = initializeJdcStrWithSize(255);
-				if (!demangleCppSymbol(stringBytes + st_name, importsBuffer[importsIndex].name.buffer, 255))
+				importsBuffer[importsIndex].function.name = initializeJdcStrWithSize(255);
+				if (!demangleCppSymbol(stringBytes + st_name, importsBuffer[importsIndex].function.name.buffer, 255))
 				{
-					strcpyJdc(&importsBuffer[importsIndex].name, stringBytes + st_name);
+					strcpyJdc(&importsBuffer[importsIndex].function.name, stringBytes + st_name);
 				}
 
 				importsBuffer[importsIndex].address = r_offset;

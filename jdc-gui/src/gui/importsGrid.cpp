@@ -37,7 +37,7 @@ ImportsGrid::ImportsGrid(wxWindow* parent, ImportedFunction* imports, int32_t nu
 			AppendRows(1);
 			SetCellValue(i, 0, wxString::Format("0x%llX", imports[i].address));
 			SetCellValue(i, 1, libraryNames[imports[i].libraryNameIndex].buffer);
-			SetCellValue(i, 2, imports[i].name.buffer);
+			SetCellValue(i, 2, imports[i].function.name.buffer);
 		}
 	}
 }

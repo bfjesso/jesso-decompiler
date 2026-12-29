@@ -287,7 +287,7 @@ void DecompilationTextCtrl::ApplyDecompilationHighlighting()
 	// imports
 	for (int32_t i = 0; i < mainGui->decompParams.numOfImports; i++)
 	{
-		ColorAllStrs(text, mainGui->decompParams.imports[i].name.buffer, IMPORT_DECOMP_COLOR, false);
+		ColorAllStrs(text, mainGui->decompParams.imports[i].function.name.buffer, IMPORT_DECOMP_COLOR, false);
 	}
 
 	// intrinsic functions

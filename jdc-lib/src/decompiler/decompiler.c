@@ -239,20 +239,9 @@ static enum JdcStatus getAllReturnedVars(struct DecompilationParameters* params)
 					struct DataType guessedReturnType = { 0 };
 					guessedReturnType.primitiveType = getAddressPrimitive(params->isa);
 
-					int32_t importIndex = getImportIndexByAddress(params, calleeAddress);
-					if (importIndex != -1)
+					if (ERROR_JDC == addReturnedVar(params->currentFunc, guessedReturnType, calleeAddress, callInstruction->address, returnReg, "funcPtr"))
 					{
-						if (ERROR_JDC == addReturnedVar(params->currentFunc, guessedReturnType, calleeAddress, callInstruction->address, returnReg, params->imports[importIndex].name.buffer))
-						{
-							return ERROR_JDC;
-						}
-					}
-					else
-					{
-						if (ERROR_JDC == addReturnedVar(params->currentFunc, guessedReturnType, calleeAddress, callInstruction->address, returnReg, "funcPtr"))
-						{
-							return ERROR_JDC;
-						}
+						return ERROR_JDC;
 					}
 				}
 			}

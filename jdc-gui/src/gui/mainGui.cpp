@@ -1039,7 +1039,7 @@ void MainGui::ClearData()
 	{
 		for (int32_t i = 0; i < numOfImports; i++)
 		{
-			freeJdcStr(&imports[i].name);
+			freeFunction(&imports[i].function);
 		}
 
 		delete[] imports;

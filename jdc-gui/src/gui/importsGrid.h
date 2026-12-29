@@ -1,7 +1,7 @@
 #pragma once
 #include "guiUtils.h"
 #include <wx/grid.h>
-#include "fileStructs.h"
+#include "decompiler/decompilationStructs.h"
 
 class ImportsGrid : public wxGrid
 {

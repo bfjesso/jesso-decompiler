@@ -82,7 +82,7 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 	}
 
 	struct DataType memAddrType = { 0 };
-	if (ERROR_JDC == getMemoryAddressDataType(instruction->opcode, memAddress, &memAddrType))
+	if (ERROR_JDC == getMemoryAddressDataType(instruction, memAddress, &memAddrType))
 	{
 		return ERROR_JDC;
 	}
@@ -176,7 +176,7 @@ static enum JdcStatus decompileMemoryAddress(struct DecompilationParameters* par
 		}
 		else if (importIndex != -1 && !isOpcodeLEA(instruction->opcode))
 		{
-			strcpyJdc(result, params->imports[importIndex].name.buffer); // the import.address is the address of the table entry for the import, so it is like a ptr
+			strcpyJdc(result, params->imports[importIndex].function.name.buffer); // the import.address is the address of the table entry for the import, so it is like a ptr
 			freeJdcStr(&memAddrStr);
 			return SUCCESS_JDC;
 		}
@@ -248,7 +248,7 @@ static enum JdcStatus decompileStackVar(struct DecompilationParameters* params, 
 	struct DisassembledInstruction* instruction = &params->instructions[instructionIndex];
 	struct MemoryAddress* memAddress = &instruction->operands[operandNum].memoryAddress;
 	struct DataType memAddrType = { 0 };
-	if (ERROR_JDC == getMemoryAddressDataType(instruction->opcode, memAddress, &memAddrType))
+	if (ERROR_JDC == getMemoryAddressDataType(instruction, memAddress, &memAddrType))
 	{
 		return ERROR_JDC;
 	}

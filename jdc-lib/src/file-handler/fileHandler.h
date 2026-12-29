@@ -1,6 +1,7 @@
 #pragma once
 #include "../jdcTypes.h"
 #include "../fileStructs.h"
+#include "../decompiler/decompilationStructs.h"
 #include <wchar.h>
 
 FILE* openFile(const wchar_t* filePath, const wchar_t* mode);

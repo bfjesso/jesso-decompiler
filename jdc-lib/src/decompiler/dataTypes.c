@@ -200,7 +200,7 @@ enum JdcStatus getRegisterDataType(struct DisassembledInstruction* instruction, 
 
 	if (instruction)
 	{
-		if (ERROR_JDC == getOperandDataType(instruction->opcode, &regOperand, result))
+		if (ERROR_JDC == getOperandDataType(instruction, &regOperand, result))
 		{
 			return ERROR_JDC;
 		}
@@ -217,40 +217,43 @@ enum JdcStatus getRegisterDataType(struct DisassembledInstruction* instruction, 
 		return SUCCESS_JDC;
 	}
 
-	return getOperandDataType(NO_OPCODE, &regOperand, result);
+	return getOperandDataType(0, &regOperand, result);
 }
 
-enum JdcStatus getMemoryAddressDataType(enum OpcodeMnemonic opcode, struct MemoryAddress* memAddress, struct DataType* result)
+enum JdcStatus getMemoryAddressDataType(struct DisassembledInstruction* instruction, struct MemoryAddress* memAddress, struct DataType* result)
 {
 	struct Operand memAddrOperand = { 0 };
 	memAddrOperand.type = MEMORY_OPERAND;
 	memAddrOperand.memoryAddress = *memAddress;
 
-	return getOperandDataType(opcode, &memAddrOperand, result);
+	return getOperandDataType(instruction, &memAddrOperand, result);
 }
 
-enum JdcStatus getOperandDataType(enum OpcodeMnemonic opcode, struct Operand* operand, struct DataType* result)
+enum JdcStatus getOperandDataType(struct DisassembledInstruction* instruction, struct Operand* operand, struct DataType* result)
 {
 	result->arrayLen = 1;
 	result->pointerLevel = 0;
 
-	switch (opcode)
+	if (instruction)
 	{
-	case MOVSS_X86:
-	case MOVUPS_X86:
-	case ADDSS_X86:
-	case CVTPS2PD_X86:
-	case CVTSS2SD_X86:
-	case COMISS_X86:
-		result->primitiveType = FLOAT_TYPE;
-		return SUCCESS_JDC;
-	case MOVUPD_X86:
-	case ADDSD_X86:
-	case CVTPD2PS_X86:
-	case CVTSD2SS_X86:
-	case COMISD_X86:
-		result->primitiveType = DOUBLE_TYPE;
-		return SUCCESS_JDC;
+		switch (instruction->opcode)
+		{
+		case MOVSS_X86:
+		case MOVUPS_X86:
+		case ADDSS_X86:
+		case CVTPS2PD_X86:
+		case CVTSS2SD_X86:
+		case COMISS_X86:
+			result->primitiveType = FLOAT_TYPE;
+			return SUCCESS_JDC;
+		case MOVUPD_X86:
+		case ADDSD_X86:
+		case CVTPD2PS_X86:
+		case CVTSD2SS_X86:
+		case COMISD_X86:
+			result->primitiveType = DOUBLE_TYPE;
+			return SUCCESS_JDC;
+		}
 	}
 
 	if (!operand)
@@ -259,6 +262,11 @@ enum JdcStatus getOperandDataType(enum OpcodeMnemonic opcode, struct Operand* op
 	}
 
 	uint8_t size = getSizeOfOperand(operand);
+	if (instruction && instruction->opcode == PUSH_X86)
+	{
+		size = instruction->operandSizeAttribute;
+	}
+
 	switch (size)
 	{
 	case 1:
@@ -289,7 +297,7 @@ enum JdcStatus getOperandDataType(enum OpcodeMnemonic opcode, struct Operand* op
 		return ERROR_JDC;
 	}
 
-	if (doesOpcodeUseUnsignedInt(opcode))
+	if (instruction && doesOpcodeUseUnsignedInt(instruction->opcode))
 	{
 		result->primitiveType = getIntType(getPrimitiveTypeSize(result->primitiveType), false);
 	}

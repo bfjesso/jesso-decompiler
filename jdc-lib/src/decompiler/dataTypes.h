@@ -67,6 +67,6 @@ uint8_t getPrimitiveTypeSize(enum PrimitiveType primitiveType);
 
 enum JdcStatus getRegisterDataType(struct DisassembledInstruction* instruction, uint8_t operandNum, enum Register reg, struct DataType* result);
 
-enum JdcStatus getMemoryAddressDataType(enum OpcodeMnemonic opcode, struct MemoryAddress* memAddress, struct DataType* result);
+enum JdcStatus getMemoryAddressDataType(struct DisassembledInstruction* instruction, struct MemoryAddress* memAddress, struct DataType* result);
 
-enum JdcStatus getOperandDataType(enum OpcodeMnemonic opcode, struct Operand* operand, struct DataType* result);
+enum JdcStatus getOperandDataType(struct DisassembledInstruction* instruction, struct Operand* operand, struct DataType* result);
