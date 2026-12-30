@@ -182,7 +182,7 @@
     <ClCompile Include="src\gui\functionInfoWindow.cpp" />
     <ClCompile Include="src\gui\functionsTextCtrl.cpp" />
     <ClCompile Include="src\gui\guiUtils.cpp" />
-    <ClCompile Include="src\gui\importsGrid.cpp" />
+    <ClCompile Include="src\gui\importsTextCtrl.cpp" />
     <ClCompile Include="src\gui\instructionInfoWindow.cpp" />
     <ClCompile Include="src\gui\jdcTabArt.cpp" />
     <ClCompile Include="src\gui\jdcTextCtrl.cpp" />
@@ -207,7 +207,7 @@
     <ClInclude Include="src\gui\functionInfoWindow.h" />
     <ClInclude Include="src\gui\functionsTextCtrl.h" />
     <ClInclude Include="src\gui\guiUtils.h" />
-    <ClInclude Include="src\gui\importsGrid.h" />
+    <ClInclude Include="src\gui\importsTextCtrl.h" />
     <ClInclude Include="src\gui\instructionInfoWindow.h" />
     <ClInclude Include="src\gui\jdcTabArt.h" />
     <ClInclude Include="src\gui\jdcTextCtrl.h" />

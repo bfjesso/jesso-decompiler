@@ -3,7 +3,7 @@
 #include "bytesDisassemblerWindow.h"
 #include "sectionsGrid.h"
 #include "stringsTextCtrl.h"
-#include "importsGrid.h"
+#include "importsTextCtrl.h"
 #include "fileHeadersWindow.h"
 #include "calculatorWindow.h"
 #include "pythonConsoleWindow.h"
@@ -50,7 +50,7 @@ MainGui::MainGui() : wxFrame(nullptr, wxID_ANY, "Jesso Decompiler x64")
 	AddMenuItem(toolMenu, OpenDataID, "Data", [this](wxCommandEvent& ce) -> void { AddDataTextCtrl(); });
 	AddMenuItem(toolMenu, OpenSectionsViewerID, "File sections", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new SectionsGrid(this, sections, numOfSections), "File sections"); });
 	AddMenuItem(toolMenu, OpenStringsMenuID, "Strings", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new StringsTextCtrl(this, this), "Strings"); });
-	AddMenuItem(toolMenu, OpenImportsViewerID, "Imports", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new ImportsGrid(this, imports, numOfImports, libraryNames, numOfLibraries), "Imports"); });
+	AddMenuItem(toolMenu, OpenImportsViewerID, "Imports", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new ImportsTextCtrl(this, this), "Imports"); });
 	AddMenuItem(toolMenu, OpenFileHeadersMenuID, "File headers", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new FileHeadersWindow(this, currentFilePath, fileFormat), "File headers"); });
 	AddMenuItem(toolMenu, OpenCodeReferencesWindowID, "Find code references", [this](wxCommandEvent& ce) -> void { AddCodeReferencesWindow(); });
 	AddMenuItem(toolMenu, OpenCalculatorMenuID, "Calculator", [this](wxCommandEvent& ce) -> void { AddFloatingPane(new CalculatorWindow(this), "Calculator"); });

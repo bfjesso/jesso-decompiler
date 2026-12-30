@@ -1,14 +1,21 @@
 #pragma once
 #include "guiUtils.h"
-#include <wx/grid.h>
-#include "decompiler/decompilationStructs.h"
+#include "jdcTextCtrl.h"
 
-class ImportsGrid : public wxGrid
+class ImportsTextCtrl : public JdcTextCtrl
 {
 public:
-	ImportsGrid(wxWindow* parent, ImportedFunction* imports, int32_t numOfImports, JdcStr* libraryNames, int32_t numOfLibraries);
+	ImportsTextCtrl(wxWindow* parent, MainGui* mainGuiRef);
 
-	void RightClickOptions(wxGridEvent& e);
+	void ShowFindAddressDialog();
 
-	wxDECLARE_EVENT_TABLE();
+	void ImportsRightClickOptions(wxContextMenuEvent& e);
+
+	void OnImportsKeyDown(wxKeyEvent& e);
+
+	wxString GenerateImportDefinition(int32_t importIndex, struct JdcStr* importHeaderBuffer);
+
+	void ShowAllImports();
+
+	void ApplyImportsHighlighting();
 };
