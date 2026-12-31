@@ -78,7 +78,7 @@ PYBIND11_MODULE(jdc, m)
 		.def_readwrite("physicalSize", &FileSection::physicalSize);
 
 	pybind11::class_<ImportedFunction>(m, "ImportedFunction")
-		.def_readwrite("name", &ImportedFunction::name)
+		.def_readwrite("function", &ImportedFunction::function)
 		.def_readwrite("address", &ImportedFunction::address)
 		.def_readwrite("libraryNameIndex", &ImportedFunction::libraryNameIndex);
 
