@@ -105,7 +105,6 @@ void FunctionsTextCtrl::FunctionsRightClickOptions(wxContextMenuEvent& e)
 
 				menu.Append(ID_FIND_CODE_REFERENCES, "Find code references to function");
 				menu.Bind(wxEVT_MENU, [this, selectedLine, function](wxCommandEvent&) {
-					ShowRenameDialog(selectedLine, &function->name);
 					uint64_t functionAddress = mainGui->decompParams.instructions[function->firstInstructionIndex].address;
 					mainGui->AddCodeReferencesWindow()->FindCodeReferences(functionAddress, 1);
 					}, ID_FIND_CODE_REFERENCES);
