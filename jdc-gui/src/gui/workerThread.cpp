@@ -582,9 +582,9 @@ void WorkerThread::Analyze()
 			return;
 		}
 
-		if (ERROR_JDC == setArgsOfCalledImports(&mainGui->decompParams, &mainGui->functions[i]))
+		if (ERROR_JDC == setArgsAndReturnTypesOfCalledImports(&mainGui->decompParams, &mainGui->functions[i]))
 		{
-			PostLog(wxString::Format("error setting arguments of imported function called in %s (0x%llX)", mainGui->functions[i].name.buffer, mainGui->disassembledInstructions[mainGui->functions[i].firstInstructionIndex].address), LOG_PARAM_ERROR);
+			PostLog(wxString::Format("error setting arguments and return type of imported function called in %s (0x%llX)", mainGui->functions[i].name.buffer, mainGui->disassembledInstructions[mainGui->functions[i].firstInstructionIndex].address), LOG_PARAM_ERROR);
 			return;
 		}
 

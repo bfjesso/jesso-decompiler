@@ -6,7 +6,7 @@ extern "C"
 {
 #endif
 
-	enum JdcStatus setArgsOfCalledImports(struct DecompilationParameters* params, struct Function* func);
+	enum JdcStatus setArgsAndReturnTypesOfCalledImports(struct DecompilationParameters* params, struct Function* func);
 
 #ifdef __cplusplus
 }

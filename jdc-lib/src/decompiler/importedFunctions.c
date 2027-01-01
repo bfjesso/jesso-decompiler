@@ -6,10 +6,15 @@
 #include "localRegVars.h"
 #include "returnStatements.h"
 
-enum JdcStatus setArgsOfCalledImports(struct DecompilationParameters* params, struct Function* func)
+enum JdcStatus setArgsAndReturnTypesOfCalledImports(struct DecompilationParameters* params, struct Function* func)
 {
+	params->currentFunc = func;
+
 	int32_t numOfPlatformRegArgs = getNumOfPlatformRegArgs(params->fileFormat);
 	const enum Register* platformRegArgs = getPlatformRegArgs(params->fileFormat);
+
+	struct DataType guessedReturnType = { 0 };
+	guessedReturnType.primitiveType = getAddressPrimitive(params->isa);
 
 	for (int32_t i = func->firstInstructionIndex; i <= func->lastInstructionIndex; i++)
 	{
@@ -21,10 +26,12 @@ enum JdcStatus setArgsOfCalledImports(struct DecompilationParameters* params, st
 			{
 				struct ImportedFunction* importedFunction = &params->imports[importIndex];
 
-				struct DataType guessedReturnType = { 0 };
-				guessedReturnType.primitiveType = getAddressPrimitive(params->isa);
-				importedFunction->function.returnType = guessedReturnType;
-				importedFunction->function.returnReg = AX_X86_REG;
+				if (isRegisterAccessedBeforeInit(params, i + 1, func->lastInstructionIndex, AX_X86_REG, 0, 0) ||
+					(checkForReturnStatement(params, i) && compareRegisters(func->returnReg, AX_X86_REG)))
+				{
+					importedFunction->function.returnType = guessedReturnType;
+					importedFunction->function.returnReg = AX_X86_REG;
+				}
 
 				int32_t numOfPushes = 0;
 				for (int32_t j = i - 1; j >= func->firstInstructionIndex; j--)
