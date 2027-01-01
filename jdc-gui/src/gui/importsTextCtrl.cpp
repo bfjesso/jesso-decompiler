@@ -56,27 +56,25 @@ void ImportsTextCtrl::ImportsRightClickOptions(wxContextMenuEvent& e)
 	int32_t selectedLine = GetCurrentLine();
 	if (selectedLine >= 0 && selectedLine < mainGui->decompParams.numOfFunctions)
 	{
-		struct Function* function = &mainGui->decompParams.functions[selectedLine];
+		struct ImportedFunction* import = &mainGui->imports[selectedLine];
 
 		int32_t pos = GetCurrentPos();
 		int32_t start = WordStartPosition(pos, true);
 		int32_t end = WordEndPosition(pos, true);
 		wxString word = GetTextRange(start, end);
-		if (function && word != "")
+		if (import && word != "")
 		{
-			if (strcmp(function->name.buffer, word.c_str()) == 0)
+			if (strcmp(import->function.name.buffer, word.c_str()) == 0)
 			{
-				menu.Append(ID_FIND_CODE_REFERENCES, "Find code references to function");
-				menu.Bind(wxEVT_MENU, [this, selectedLine, function](wxCommandEvent&) {
-					ShowRenameDialog(selectedLine, &function->name);
-					uint64_t functionAddress = mainGui->decompParams.instructions[function->firstInstructionIndex].address;
-					mainGui->AddCodeReferencesWindow()->FindCodeReferences(functionAddress, 1);
+				menu.Append(ID_FIND_CODE_REFERENCES, "Find code references to import");
+				menu.Bind(wxEVT_MENU, [this, selectedLine, import](wxCommandEvent&) {
+					mainGui->AddCodeReferencesWindow()->FindCodeReferences(import->address, 1);
 					}, ID_FIND_CODE_REFERENCES);
 			}
 		}
 	}
 
-	menu.Append(ID_FIND_ADDRESS, "Find function by address");
+	menu.Append(ID_FIND_ADDRESS, "Find import by address");
 	menu.Bind(wxEVT_MENU, [this](wxCommandEvent&) {
 		ShowFindAddressDialog();
 		}, ID_FIND_ADDRESS);
